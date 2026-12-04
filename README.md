@@ -215,6 +215,8 @@ Có stream key (LIVE Producer): điền `TIKTOK_RTMP_URL`, `TIKTOK_STREAM_KEY`, 
 
 Server ghi lại mọi bình luận, quà, like, follow, share và lượt vào phòng của người xem thật vào `data/stats/<ngày>.jsonl`.
 Mỗi sự kiện kèm game đang chơi, câu, pha và số người xem lúc đó. Không ghi bot, tên hay nội dung bình luận; mã TikTok được băm.
+Nội dung + tên từng bình luận ghi riêng vào `data/binh-luan/<ngày>.jsonl` (`binh-luan.js`, ngoài git, tự xoá sau 30 ngày);
+đọc bằng `npm run binh-luan -- [ngày] [--nguoi <tên>] [--tu <chữ>] [--game <id>] [--sim]`.
 Chỉ tính lúc đã nối TikTok. Chạy thử `--sim` ghi file riêng (`sim-…`) và có số người xem giả.
 Server sau cổng chạy thử 30 game (`npm run demo:all`) và script xuất ảnh không ghi.
 
@@ -290,4 +292,4 @@ git merge upstream/main     # xung đột hay gặp ở public/index.html và se
 - `tiktok-live-connector` là thư viện **không chính thức**, có thể hỏng khi TikTok đổi giao thức.
 - ~140px mép trên bị thanh tên kênh TikTok che, góc dưới trái bị khung bình luận che: nội dung chính để trong y 150–1600.
 - Nền màu phẳng (không gradient) vì video live bị nén mạnh.
-- Đừng commit `.env`, `data/scores-*.json` (chứa tên người xem) và `data/en-audio/`: đã có trong `.gitignore`.
+- Đừng commit `.env`, `data/scores-*.json`, `data/binh-luan/` (chứa tên người xem) và `data/en-audio/`: đã có trong `.gitignore`.

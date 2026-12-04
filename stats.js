@@ -6,7 +6,7 @@
 //   g số lượt · q số câu trong lượt · v số người xem TikTok lúc đó · c 1 = đang phát (đã nối TikTok, hoặc chạy thử --sim)
 //   e: start · phase · tick (mỗi 30 giây) · live (nối/mất TikTok, r = roomId) · game / gameEnd (đầu/cuối lượt)
 //      chat · gift (d kim cương, n số quà) · like (n) · follow · share · join — kèm u = mã người (băm)
-// Không ghi tên hay nội dung bình luận. Mã TikTok băm kèm muối riêng của máy (data/stats/.salt): vẫn đếm được người khác nhau,
+// Không ghi tên hay nội dung bình luận (hai thứ này ghi riêng ở binh-luan.js → data/binh-luan/, cùng mã băm). Mã TikTok băm kèm muối riêng của máy (data/stats/.salt): vẫn đếm được người khác nhau,
 // không đọc ngược ra tài khoản. Bot (bots.js) không được ghi. Chạy thử --sim ghi file riêng (sim-…) để không lẫn số liệu live thật.
 const fs = require('fs');
 const path = require('path');

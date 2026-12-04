@@ -33,6 +33,7 @@
     "build:motchu": "node build_mot_chu.js",
     "build:audio": "node build_audio.js",
     "build:qr": "node build_qr.js",
+    "binh-luan": "node binh-luan.js",
     "demo:gia-su": "node gia-su/server.js",
     "build:gia-su": "node gia-su/build_bai.js",
     "live:gia-su": "./gia-su/live.sh",

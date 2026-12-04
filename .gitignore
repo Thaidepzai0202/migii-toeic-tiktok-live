@@ -20,6 +20,8 @@ data/the-chu-record.json
 
 # Thống kê live (stats.js): có mã người xem đã băm, muối băm riêng của máy
 data/stats/
+# Nhật ký bình luận game live (binh-luan.js): nội dung + TÊN người xem, repo public nên tuyệt đối không đưa lên
+data/binh-luan/
 data/hai-tu-goc/
 
 # Live thử gia sư tự động (gia-su/live.sh): vị trí bài đang phát, log, pid, profile Chrome cửa sổ phát

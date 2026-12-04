@@ -315,7 +315,13 @@ let BRICKYQ = null;
 function brickyBank() {
   if (!BRICKYQ) {
     const d = JSON.parse(fs.readFileSync(BRICKY_FILE, 'utf8'));
-    BRICKYQ = { sets: d.sets, finals: d.finals || [], bag: [], fbag: [] };
+    // Từ ẩn (dict.isHidden, người dùng chốt 04/12/2026): không lên ô gạch. Từ ẩn trên bảng chuyển sang extra (gõ vẫn được điểm, không hiện);
+    // đề mà từ dùng hết bộ chữ là từ ẩn (vd "death") thì bỏ cả đề.
+    const clean = (list) => list.filter((p) => !dict.isHidden(p.letters)).map((p) => {
+      const hid = p.board.filter((x) => dict.isHidden(x.w)).map((x) => x.w);
+      return hid.length ? { ...p, board: p.board.filter((x) => !dict.isHidden(x.w)), extra: [...p.extra, ...hid] } : p;
+    });
+    BRICKYQ = { sets: clean(d.sets), finals: clean(d.finals || []), bag: [], fbag: [] };
     console.log(`🧱 Bricky: ${BRICKYQ.sets.length} đề + ${BRICKYQ.finals.length} đề bảng cuối từ ${path.relative(__dirname, BRICKY_FILE)}`);
   }
   return BRICKYQ;
@@ -911,6 +917,11 @@ const stats = require('./stats').create({
   ctx: () => ({ s: game && phase !== 'break' ? game.seg : null, p: outro ? 'outro' : phase, g: game?.no || 0, q: game?.qNo || 0, v: viewers, c: SIM || tiktok.connected ? 1 : 0 }),
   room: () => tiktok.roomId,
 });
+// Nhật ký bình luận (binh-luan.js): nội dung + tên mọi bình luận người thật → data/binh-luan/ (người dùng chốt 04/12/2026, tự xoá sau 30 ngày)
+const binhLuan = require('./binh-luan').create({
+  sim: SIM, tag: TAG, off: !!process.env.GATEWAY_TOKEN || !!arg('no-stats', false),
+  ctx: () => ({ g: game && phase !== 'break' ? game.seg : null, p: outro ? 'outro' : phase, q: game?.qNo || 0 }),
+});
 
 // Chạy thử (--sim) ghi file riêng để điểm ảo không lẫn vào bảng điểm live thật.
 const SCORE_FILE = path.join(__dirname, 'data', `scores-${SIM ? 'sim-' : ''}${TAG ? TAG + '-' : ''}${new Date().toISOString().slice(0, 10)}.json`);
@@ -1212,7 +1223,7 @@ function publicState() {
       // mana = mana hiện có (lúc công bố đã về 0 nếu vừa dùng chiêu) · power = chiêu vừa dùng { kind, need, at: tâm nổ, zone: vùng chiêu, cells: mọi ô nổ vì chiêu },
       // toạ độ theo bảng `mid` (bảng sau khi các từ đã tìm nổ và chữ rơi xuống); không có chiêu thì không có mid, chữ rơi thẳng thành `next`
       s.q = { mode: 'hunt', turn: game.qNo, turns: game.total, grid: h.grid, pts: HUNT_PTS * (round.mult || 1), words: h.found.size, mana: game.hunt.mana, manaLv: HUNT_MANA,
-        found: [...h.found.values()].map(({ w, by, n, pts, m, cells }) => ({ w, by, n, pts, m, cells })),
+        found: [...h.found.values()].filter((f) => !f.an).map(({ w, by, n, pts, m, cells }) => ({ w, by, n, pts, m, cells })), // từ ẩn không gửi lên màn
         hint: !rev && h.hintOn && !h.found.has(h.hint) ? h.hintCells : null,
         ...(rev && h.next && { boom: h.boom, all: h.all, next: h.next, ...(h.power && { power: h.power, mid: h.mid }) }) };
       s.winners = h.found.size;
@@ -1271,7 +1282,7 @@ function publicState() {
       s.q = { mode: 'bricky', tiles: B.tiles, all: B.valid.size, found: B.found.size, done: B.done, final: !!round.final, mult: round.mult, win: BRICKY_WIN * round.mult,
         board: B.board.map((x) => (x.by || rev ? { n: x.w.length, w: x.w, m: x.m, ...(x.by && { by: x.by }) } : { n: x.w.length, ...(hint && { h: x.w[0] }) })),
         extra: B.extra.slice(-10), more: Math.max(0, B.extra.length - 10),
-        ...(rev && { rest: B.p.extra.filter((w) => !B.found.has(w)).slice(0, 6), say: audioUrl(B.p.letters), top: B.p.board.find((x) => x.w === B.p.letters) }) };
+        ...(rev && { rest: B.p.extra.filter((w) => !B.found.has(w) && !dict.isBanned(w)).slice(0, 6), say: audioUrl(B.p.letters), top: B.p.board.find((x) => x.w === B.p.letters) }) };
       s.winners = round.winners.length;
       s.prev = prev;
       s.board = gameBoard();
@@ -1563,8 +1574,8 @@ function startHuntQuestion(replace = false) {
     questionsTotal++;
   }
   const grid = game.hunt.grid, map = sanTu.scan(grid), sec = SEGMENTS.hunt.sec;
-  const hint = sanTu.pickHint(map);
-  const migii = [...map.keys()].filter((w) => sanTu.mean(w));
+  const hint = sanTu.pickHint(map); // san-tu.js không chọn từ ẩn làm gợi ý
+  const migii = [...map.keys()].filter((w) => sanTu.mean(w) && !dict.isHidden(w)); // bot và gợi ý không dùng từ ẩn
   round = { word: { w: 'Săn từ', m: `${map.size} từ trên bảng, ví dụ: ${migii.slice(0, 8).join(', ')}`, r: '', pos: '' }, sec, winners: [], realWinners: 0, answered: new Set(),
     feed: [], lastHint: 0, mode: 'hunt', demo: migii.slice(0, 5).join(' '),
     hunt: { grid, map, found: new Map(), x2: new Map(), hint, hintCells: hint ? sanTu.cellsOf(hint, map.get(hint)[0]) : null, hintOn: false, easy: migii.filter((w) => w !== hint) } };
@@ -1588,7 +1599,8 @@ function onHuntChat(user, msg, item) {
   let pts = 0;
   for (const w of fresh) {
     const at = h.map.get(w), p = HUNT_PTS * at.length * (h.x2.get(user.uid) ? 2 : 1) * (round.mult || 1); // lượt cuối = về đích: ×2
-    h.found.set(w, { w, by: user.name, n: at.length, pts: p, m: sanTu.mean(w), cells: at.flatMap((o) => sanTu.cellsOf(w, o)), ...(user.bot && { bot: true }) });
+    // an = từ ẩn: tính điểm ngầm, màn không tô ô / không ghi chữ (cuối lượt các ô vẫn nổ cùng từ khác, kẻo lượt sau gõ lại ăn điểm mãi)
+    h.found.set(w, { w, by: user.name, n: at.length, pts: p, m: sanTu.mean(w), cells: at.flatMap((o) => sanTu.cellsOf(w, o)), ...(user.bot && { bot: true }), ...(dict.isHidden(w) && { an: true }) });
     pts += p;
   }
   const gp = gamePlayer(user);
@@ -1607,8 +1619,8 @@ function onHuntChat(user, msg, item) {
   }
   if (!round.winners.includes(user.uid)) round.winners.push(user.uid);
   game.hunt.mana = Math.min(HUNT_MANA[HUNT_MANA.length - 1], game.hunt.mana + fresh.length); // mỗi từ +1 mana (từ nằm nhiều chỗ vẫn +1)
-  const words = fresh.map((w) => (h.map.get(w).length > 1 ? `${w} ×${h.map.get(w).length}` : w)).join(', ');
-  Object.assign(item, { ok: true, pts, words, text: words, bot: !!user.bot });
+  const words = fresh.filter((w) => !dict.isHidden(w)).map((w) => (h.map.get(w).length > 1 ? `${w} ×${h.map.get(w).length}` : w)).join(', '); // toàn từ ẩn → ô Câu trả lời hiện ✓
+  Object.assign(item, { ok: true, pts, words, text: words || '✓', bot: !!user.bot });
   round.feed.push(item);
   if (round.feed.length > 40) round.feed.splice(0, round.feed.length - 40);
   logFeed(item);
@@ -1861,10 +1873,12 @@ function onBrickyChat(user, msg, item) {
     fresh.push(t);
     const slot = B.board.find((x) => x.w === t);
     if (slot) slot.by ||= user.name;
-    else if (!B.found.has(t)) B.extra.push({ w: t, by: user.name });
+    else if (!B.found.has(t) && !dict.isHidden(t)) B.extra.push({ w: t, by: user.name }); // từ ẩn: tính điểm ngầm, không lên dải "Từ thêm"
     B.found.add(t);
   }
-  if (!fresh.length) return false;
+  // Không được điểm mà có từ tục / thô / ẩn: nuốt luôn, không để bình luận hiện nguyên văn ở ô Câu trả lời
+  if (!fresh.length) return toks.some((t) => dict.isBanned(t));
+  const shownWords = fresh.filter((t) => !dict.isHidden(t)); // ô Câu trả lời chỉ hiện từ không ẩn; toàn từ ẩn thì hiện ✓
   B.mine.set(user.uid, mine);
   // quà x2: tính một lần cho cả bảng (không trừ theo từng từ), mọi điểm của người đó trong bảng này nhân đôi
   if (!B.x2.has(user.uid)) {
@@ -1900,7 +1914,7 @@ function onBrickyChat(user, msg, item) {
     game.correct += fresh.length;
     correctTotal += fresh.length;
   }
-  Object.assign(item, { ok: true, pts, words: fresh.join(' '), text: `${fresh.join(', ')}${first ? ' · điền đủ bảng đầu tiên' : ''}`, bot: !!user.bot, ...(first && { rank: 1, bricky: true, final: !!round.final }) });
+  Object.assign(item, { ok: true, pts, words: shownWords.join(' '), text: `${shownWords.join(', ') || '✓'}${first ? ' · điền đủ bảng đầu tiên' : ''}`, bot: !!user.bot, ...(first && { rank: 1, bricky: true, final: !!round.final }) });
   round.feed.push(item);
   if (round.feed.length > 40) round.feed.splice(0, round.feed.length - 40);
   logFeed(item);
@@ -2152,11 +2166,13 @@ const realSeen = new Map(); // uid người thật -> số thứ tự câu gần
 function onChat(user, text) {
   if (!text) return;
   stats.user('chat', user);
+  binhLuan.ghi(user, text);
   if (outro) return;
   if (!user.bot) realSeen.set(user.uid, questionsTotal);
   seat(user);
   const msg = String(text).slice(0, game?.seg === 'dictate' ? 160 : 80); // câu Nghe – chép dài tới 95 ký tự
-  const item = { name: user.name, avatar: user.avatar, text: msg, ...(user.bot && { bot: true }) };
+  // text = chữ hiện lên màn (ô Câu trả lời): từ / cụm cấm thành ***** (dict.che, người dùng chốt 04/12/2026). Chấm điểm vẫn dùng msg gốc.
+  const item = { name: user.name, avatar: user.avatar, text: dict.che(msg), ...(user.bot && { bot: true }) };
   // So găng: gõ tên đội để vào đội (cả lúc đang hỏi lẫn công bố)
   if (game?.teams && !game.teamOf.has(user.uid) && ['question', 'reveal'].includes(phase) && game.teams.some((t) => t.re.test(msg))) {
     const r = teamOf(user, msg);
@@ -2581,6 +2597,7 @@ const fromTikTok = (u = {}) => ({
   uid: u.id || u.userId || u.displayId || u.nickname,
   name: u.nickname || u.displayId || 'ẩn danh',
   avatar: u.avatarThumb?.urlList?.[0] || '',
+  uniqueId: u.uniqueId || u.displayId || undefined, // @tài khoản: chỉ để ghi nhật ký bình luận (binh-luan.js)
 });
 
 // Kết nối chat TikTok: tự thử lại liên tục (server thường bật TRƯỚC khi bấm Go LIVE). Bấm ▶ Bắt đầu hoặc

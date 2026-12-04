@@ -191,8 +191,9 @@ function refill(grid, cleared) {
 }
 
 // Từ gợi ý (nhấp nháy sau 10 giây chưa ai tìm được gì): một từ Migii có nghĩa, chỉ nằm một chỗ, ưu tiên 4–6 chữ cho dễ nhận.
+// Không lấy từ ẩn (dict.isHidden: die, hate, ugly…): gợi ý nhấp nháy là chữ hiện lên màn.
 function pickHint(map) {
-  const M = kho().mean, all = [...map.keys()].filter((w) => M.has(w) && map.get(w).length === 1);
+  const M = kho().mean, all = [...map.keys()].filter((w) => M.has(w) && map.get(w).length === 1 && !dict.isHidden(w));
   const nice = all.filter((w) => w.length >= 4 && w.length <= 6);
   const from = nice.length ? nice : all;
   return from.length ? from[rnd(from.length)] : null;

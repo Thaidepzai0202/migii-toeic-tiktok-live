@@ -20,12 +20,19 @@ Live là phát công khai, nên mọi chữ trên màn và lời đọc theo lu�
 - Khung Bricky (`bricky`) tính điểm cho **mọi từ có trong từ điển** (`dict.js`), không riêng kho Migii: người dùng chốt 19/11/2026
   ("chỉ cần là từ tiếng Anh có nghĩa, có trong từ điển"). Từ lên bảng ô (5–7 từ mỗi bảng; bảng cuối "Về đích" 6 chữ cái, 8 từ, thời gian ×1,5, điểm ×2) vẫn là từ Migii có nghĩa (`bank.json`, thiếu thì `word-300/400.json`); từ thêm hiện trên màn không kèm nghĩa.
   Gặp từ thô hoặc chữ viết tắt lọt lên màn thì thêm vào `THO` / `BO` trong `dict.js` (dùng chung với Săn từ) rồi `npm run build:bricky`.
+  Từ **ẩn** (`AN` trong `dict.js`: chê bai, chửi, bạo lực, die/hate/kill…) vẫn **tính điểm ngầm** nhưng không bao giờ hiện lên màn (ô gạch, "Từ thêm", "Còn nữa",
+  ô Câu trả lời hiện ✓); đề có từ dùng hết bộ chữ là từ ẩn thì bỏ; bình luận Bricky không được điểm mà chứa từ tục/thô/ẩn thì không hiện. Người dùng chốt
+  04/12/2026 sau khi live bị TikTok giới hạn vì "Quấy rối và bắt nạt". Thêm từ vào `AN` không cần build lại (server lọc lúc nạp đề).
 - Khung Săn từ (`hunt`) theo luật người dùng chốt 26/11/2026, thay hẳn bản ma trận 10×10: bảng 16×16 dựng lúc chơi (`san-tu.js`), từ chỉ tính
   hàng ngang trái → phải và cột dọc trên → xuống, từ 3 chữ cái; ai gõ trước +2 cho mỗi chỗ từ đó nằm; lượt 30 giây, 10 giây chưa ai đúng thì một từ
   nhấp nháy gợi ý; hết lượt từ đã tìm nổ, chữ rơi xuống (không ai đúng: nổ cả bảng); 15 lượt + lượt 16 về đích ×2. Thanh mana: mỗi từ +1, hết lượt
   đủ 10 / 20 / 30 thì tiêu hết mana để bắn 2 tên lửa 3×3 (ưu tiên gần đáy) / bom chữ thập dày 3 ô / nổ ô đen bàn cờ (`HUNT_MANA`, `huntPower` trong `server.js`).
   Chiêu chỉ đánh SAU khi từ đã tìm nổ và chữ rơi xuống xong; bom rung màn, bàn cờ có tia sét lan giữa các ô đen (người dùng chốt 26/11/2026). Nền mây trôi là nền của bản
   video TikTok, chỉ dùng cho khung này. Đừng tự đổi các con số trên; "từ có nghĩa" là `dict.isPlayable` (sau mỗi lần rơi bảng còn ít nhất 8 từ Migii).
+  Từ ẩn (`AN`) cũng tính điểm ngầm như Bricky (04/12/2026): không tô ô, không ghi chữ, không làm từ gợi ý, bot không gõ; hết lượt ô vẫn nổ cùng từ khác.
+- **Ô Câu trả lời** (mọi khung): chữ bình luận hiện lên màn đi qua `dict.che` — từ / cụm cấm tiếng Anh (`AN`, tục, thô) và tiếng Việt (`VN_TU`, `VN_TAT`,
+  `VN_CUM` trong `dict.js`, kể cả viết rời "đ.m", "v c l") thành `*****`; chấm điểm vẫn dùng chữ gốc. Người dùng chốt 04/12/2026. Tiếng Việt so nguyên dấu
+  để không che nhầm (cho ≠ chó, các ≠ cặc); gặp từ chửi mới trong nhật ký bình luận thì thêm vào các danh sách đó.
 - Khung Hái từ (`haitu`, lúc đầu tên Fruity): hình phải là **ảnh thật hoặc ảnh vẽ dễ nhận, không dùng emoji** (người dùng chốt 19/11/2026).
   Ảnh sinh bằng AI qua cổng llm.eup.ai (`build_hai_tu_anh.js`, 9 vật/lần gọi): báo người dùng số lần gọi × giá và chờ đồng ý trước khi chạy
   kèm `--dong-y` (luật chi phí của PM). Nếu dùng ảnh chụp thì chỉ phạm vi công cộng / CC0; nguồn từng ảnh ghi vào `data/hai-tu-anh.json`. Bộ từ soạn tay theo
@@ -69,8 +76,11 @@ Cách viết bài và chụp thử: [gia-su/README.md](gia-su/README.md).
   Thêm khung mới không phải sửa gì: sự kiện ghi theo id khung. Thêm nguồn tương tác mới thì gọi `stats.user(<loại>, user, …)` ở `server.js`.
 - Không ghi bot (`bot:`) và bình luận thử từ màn điều khiển (`test:`). Bot phải luôn có `bot: true` để không lọt vào số liệu.
 - Đổi cách tính thì kiểm bằng dữ liệu dựng tay qua `analyze()` (xem `module.exports`) trước khi xem trang.
+- Game live **ghi nội dung + tên mọi bình luận** người xem thật (`binh-luan.js` → `data/binh-luan/<ngày>.jsonl`, mã `u` băm giống `stats.js`):
+  người dùng chốt 04/12/2026 để phân tích (ai gõ gì, ở game nào). Ngoài git (repo public), tự xoá sau 30 ngày, không ghi bot / `test:`.
+  Đọc: `npm run binh-luan -- [ngày] [--nguoi <chuỗi>] [--tu <chuỗi>] [--game <id>] [--sim]`.
 - Gia sư live có nhật ký riêng (`gia-su/nhat-ky.js` → `data/gia-su-stats/`) và **ghi nội dung mọi bình luận**, cả lúc không làm bài
-  (khác game: người dùng chốt 23/11/2026 để đọc góp ý và soát đáp án dịch). Vẫn không ghi tên, mã người xem băm cùng muối với game.
+  (người dùng chốt 23/11/2026 để đọc góp ý và soát đáp án dịch). Khác game: không ghi tên, mã người xem băm cùng muối với game.
   Đọc: `npm run binh-luan:gia-su` (`-- --ngoai`, `-- --dich`).
 
 ## Kho từ
@@ -99,6 +109,6 @@ Cách viết bài và chụp thử: [gia-su/README.md](gia-su/README.md).
 - `origin` là `github.com/Thaidepzai0202/migii-toeic-tiktok-live` (từ 27/11/2026), repo **public** do người dùng chọn: mọi thứ commit đều
   công khai, nên không đưa khoá, tên người xem hay file bản quyền chưa rõ lên. Nhánh làm việc và nhánh mặc định: `migii-toeic-live`.
   Commit message viết tiếng Việt như repo gốc.
-- `.env`, `data/scores-*.json` (chứa tên người xem), `data/en-audio/`, font SVN-Avo (`public/fonts/SVN-Avo*.ttf`, bản quyền chưa xác nhận) nằm ngoài git.
+- `.env`, `data/scores-*.json`, `data/binh-luan/` (chứa tên người xem), `data/en-audio/`, font SVN-Avo (`public/fonts/SVN-Avo*.ttf`, bản quyền chưa xác nhận) nằm ngoài git.
 - Kéo sửa lỗi từ bản Jaemy: `git fetch upstream && git merge upstream/main`. Xung đột thường ở `public/index.html`
   và `server.js` (chữ, màu, kho từ): giữ phần Migii, nhận phần sửa logic.
