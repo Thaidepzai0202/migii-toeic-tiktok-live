@@ -1220,6 +1220,8 @@ setTimeout(() => {
   t.style.display = 'grid';
   t.onclick = () => {
     unlockAudio();
+    // Phát live bằng điện thoại (chia sẻ màn hình TikTok): vào toàn màn hình, giấu thanh địa chỉ trình duyệt
+    if (matchMedia('(pointer: coarse)').matches) document.documentElement.requestFullscreen?.().catch(() => {});
     // iOS chỉ cho đọc giọng sau cú chạm đầu tiên → đọc 1 câu ngắn ngay trong cú chạm
     speak('Bắt đầu nào!');
     t.style.display = 'none';
