@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+<!-- Trang "học từ theo nhịp": một từ tiếng Anh được đọc lặp theo beat, kèm nghĩa, lời giải thích và câu ví dụ; chữ sáng dần theo lời (kiểu karaoke nhẹ).
+     Dùng chung cho mọi bài: nhip.html?bai=<tên bài> (đọc <tên bài>.data.js, sinh bằng dung/7-nhip.py từ <tên bài>.json).
+     Cả bài là MỘT file tiếng (giọng + beat đã trộn); màn hình vẽ theo đồng hồ của file tiếng nên không lệch nhịp.
+     Xem tĩnh một thời điểm (để chụp màn): thêm &xem=<giây>. Xuất video: dung/6-video.js <tên bài> --khong-nhac (mở trang với &video=1).
+     Nền, mây, font lấy y như quiz.html. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chạy thử: học từ theo nhịp</title>
+<style>
+@font-face { font-family: 'SVN-Avo'; src: url('../../public/fonts/SVN-Avo.ttf') format('truetype'); font-weight: 400; }
+@font-face { font-family: 'SVN-Avo'; src: url('../../public/fonts/SVN-Avo-Bold.ttf') format('truetype'); font-weight: 700; }
+:root {
+  --bg: #EDF3F1; --text: #10201E; --text2: #3B524E; --hint: #506762;
+  --primary-text: #1C7A6C; --accent: #A85600;
+  --font: 'SVN-Avo', 'Avenir Next', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1b2422; overflow: hidden; font-family: var(--font); }
+button { font: 600 14px/1 system-ui, sans-serif; color: #dfe9e6; background: #2c3a37; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+button:hover { background: #3a4b47; }
+button.chinh { background: #48BCAA; color: #06201C; }
+
+#khung { position: absolute; left: 50%; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; background: var(--bg) url(nen/troi-pastel.png) center / cover no-repeat; color: var(--text); overflow: hidden; }
+#may { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#may i { position: absolute; display: block; animation: may-ngang var(--tx) ease-in-out var(--tre) infinite alternate; }
+#may img { display: block; width: 100%; opacity: var(--mo, .92); animation: may-doc var(--ty) ease-in-out var(--tre) infinite alternate; }
+@keyframes may-ngang { from { transform: translateX(calc(var(--dx) * -1)); } to { transform: translateX(var(--dx)); } }
+@keyframes may-doc { from { transform: translateY(calc(var(--dy) * -1)) scale(1); } to { transform: translateY(var(--dy)) scale(1.03); } }
+
+/* Mọi khối đặt cố định theo y để không xô nhau khi dòng lời hiện ra; nội dung nằm trong vùng an toàn y 150–1600 */
+#than > * { position: absolute; left: 60px; right: 60px; margin: 0; text-align: center; }
+#nh-nhan { top: 236px; }
+#nh-nhan b { display: inline-block; font: 700 40px/1 var(--font); letter-spacing: 3px; color: var(--primary-text); background: #FFFFFF; border-radius: 99px; padding: 24px 44px 20px; box-shadow: 0 6px 24px rgba(16, 32, 30, .08); }
+/* Bốn chấm = bốn phách của ô nhịp; chấm của phách đang đánh sáng lên */
+#nh-cham { top: 356px; display: flex; justify-content: center; gap: 26px; }
+#nh-cham i { width: 26px; height: 26px; border-radius: 99px; background: rgba(16, 32, 30, .14); }
+#nh-cham i.bat { background: var(--accent); }
+#nh-tu { top: 430px; font: 700 196px/1.1 var(--font); letter-spacing: -2px; white-space: nowrap; transform-origin: 50% 60%; }
+#nh-tu.no { color: var(--accent); }
+#nh-ipa { top: 668px; font: 400 50px/1.2 var(--font); color: var(--hint); }
+#nh-vi { top: 770px; font: 700 116px/1.15 var(--font); color: var(--primary-text); opacity: 0; transform-origin: 50% 60%; }
+#nh-vi.bat { opacity: 1; }
+/* Lời giải thích + câu ví dụ: chữ chưa tới thì mờ, chữ đang đọc lớn lên + cam, đọc rồi thì đậm; riêng từ đang học giữ màu cam */
+#nh-dong { top: 990px; height: 440px; display: flex; flex-direction: column; justify-content: center; gap: var(--khe, 50px); }
+.dong { display: none; }
+.dong.bat { display: block; animation: dong-vao .3s ease-out both; }
+@keyframes dong-vao { from { opacity: 0; transform: translateY(26px); } }
+.dong .en { margin: 0; font: 700 var(--co, 78px)/1.22 var(--font); text-wrap: balance; }
+.dong .en span { display: inline-block; opacity: .34; transform-origin: 50% 80%; transition: transform .12s ease-out, opacity .12s, color .12s; }
+.dong .en span.dang { opacity: 1; color: var(--accent); transform: scale(1.07); }
+.dong .en span.roi { opacity: 1; }
+.dong .en span.roi.khoa { color: var(--accent); }
+.dong .vi { margin: 12px 0 0; font: 400 calc(var(--co, 78px) * .6)/1.25 var(--font); color: var(--hint); }
+/* Sóng nhạc giả ở chân màn: nhún theo phách */
+#nh-song { top: 1470px; height: 96px; display: flex; justify-content: center; align-items: flex-end; gap: 12px; }
+#nh-song i { width: 14px; height: 96px; border-radius: 99px; background: var(--primary-text); opacity: .45; transform-origin: 50% 100%; transform: scaleY(.1); }
+
+#nut { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 0 12px; }
+#mo { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(237, 243, 241, .25); cursor: pointer; }
+#mo b { font: 700 60px/1 var(--font); color: #06201C; background: #48BCAA; border-radius: 28px; padding: 44px 72px; }
+body.video :is(#nut, #mo) { display: none !important; }
+</style>
+
+<div id="khung">
+  <div id="may">
+    <i style="left:-90px;top:40px;width:520px;--dx:90px;--dy:20px;--tx:8s;--ty:4.6s;--tre:-3s"><img src="nen/may-1.png" alt=""></i>
+    <i style="left:700px;top:70px;width:460px;--dx:80px;--dy:18px;--tx:9.5s;--ty:5.4s;--tre:-7s"><img src="nen/may-2.png" alt=""></i>
+    <i style="left:620px;top:1400px;width:640px;--dx:85px;--dy:18px;--tx:9s;--ty:5s;--tre:-10s"><img src="nen/may-6.png" alt=""></i>
+    <i style="left:-180px;top:1520px;width:860px;--dx:100px;--dy:16px;--tx:10.5s;--ty:6s;--tre:-2s"><img src="nen/may-4.png" alt=""></i>
+    <i style="left:230px;top:1700px;width:720px;--dx:75px;--dy:20px;--tx:7.5s;--ty:4.4s;--tre:-6s"><img src="nen/may-5.png" alt=""></i>
+  </div>
+  <div id="than">
+    <p id="nh-nhan"><b>HỌC TỪ THEO NHỊP</b></p>
+    <div id="nh-cham"><i></i><i></i><i></i><i></i></div>
+    <p id="nh-tu"></p>
+    <p id="nh-ipa"></p>
+    <p id="nh-vi"></p>
+    <div id="nh-dong"></div>
+    <div id="nh-song"></div>
+  </div>
+  <div id="mo"><b>▶ Phát</b></div>
+</div>
+<div id="nut"></div>
+
+<script>
+const Q = new URLSearchParams(location.search), VIDEO = Q.get('video') === '1';
+const TEN_BAI = /^[\w-]+$/.test(Q.get('bai') || '') ? Q.get('bai') : 'nhip-01';
+document.write(`<script src="${TEN_BAI}.data.js"><\/script>`);
+</script>
+<script>
+const BAI = window.BAI, B = BAI.buoc, PH = BAI.phach_giay, $ = (id) => document.getElementById(id);
+const khung = $('khung');
+if (VIDEO) document.body.classList.add('video');
+let ti = 1;
+function vua() {
+  ti = VIDEO ? innerWidth / 1080 : Math.min(innerWidth / 1080, (innerHeight - 64) / 1920);
+  khung.style.transform = `translateX(${-540 * ti}px) scale(${ti})`;
+}
+addEventListener('resize', vua); vua();
+
+// Dựng phần chữ một lần; sau đó ve(t) chỉ bật/tắt lớp theo thời gian t (giây) của file tiếng
+const thuong = (s) => s.toLowerCase().replace(/[^a-z']/g, '');
+$('nh-tu').textContent = BAI.tu;
+$('nh-ipa').textContent = [BAI.ipa, BAI.loai].filter(Boolean).join('  ·  ');
+$('nh-vi').textContent = BAI.vi;
+if (BAI.co_dong) { $('nh-dong').style.setProperty('--co', BAI.co_dong + 'px'); $('nh-dong').style.setProperty('--khe', '30px'); }  // bài có câu dài (rap): chữ dòng lời nhỏ lại cho vừa hai dòng
+const DONG = B.filter((b) => b.viec === 'dong').map((b) => {
+  const el = document.createElement('div'); el.className = 'dong';
+  el.innerHTML = `<p class="en">${b.chu.map(([w]) => `<span${thuong(w).startsWith(thuong(BAI.tu)) ? ' class="khoa"' : ''}>${w}</span>`).join(' ')}</p>${b.vi ? `<p class="vi">${b.vi}</p>` : ''}`;
+  $('nh-dong').append(el);
+  return { b, el, chu: [...el.querySelectorAll('.en span')] };
+});
+const NO_TU = B.filter((b) => b.viec === 'tu').map((b) => b.luc), NO_VI = B.filter((b) => b.viec === 'nghia').map((b) => b.luc);
+const SONG = Array.from({ length: 30 }, () => $('nh-song').appendChild(document.createElement('i')));
+const CHAM = [...$('nh-cham').children];
+document.fonts.ready.then(() => { const t = $('nh-tu'); for (let c = 196; t.scrollWidth > 960 && c > 110;) t.style.fontSize = (c -= 4) + 'px'; });
+
+// Độ nảy của một khối theo lần đọc gần nhất: phồng lên ngay lúc đọc rồi xẹp nhanh
+const nay = (ds, t) => { let g = -9; for (const x of ds) if (x <= t) g = x; return Math.exp(-(t - g) * 7); };
+function ve(t) {
+  const ph = Math.floor(t / PH + 1e-6), le = t / PH - ph; // phách thứ mấy, đã đi bao nhiêu phần của phách
+  CHAM.forEach((c, k) => c.classList.toggle('bat', k === ph % 4));
+  const nt = nay(NO_TU, t), nv = nay(NO_VI, t);
+  $('nh-tu').style.transform = `scale(${1 + .13 * nt + .012 * Math.exp(-le * 5)})`;
+  $('nh-tu').classList.toggle('no', nt > .25);
+  $('nh-vi').classList.toggle('bat', NO_VI.length > 0 && t >= NO_VI[0] - .04);
+  $('nh-vi').style.transform = `scale(${1 + .16 * nv})`;
+  for (const d of DONG) {
+    d.el.classList.toggle('bat', t >= d.b.hien && t < (d.b.an ?? 1e9));
+    d.chu.forEach((s, k) => { const [, a, z] = d.b.chu[k]; s.classList.toggle('dang', t >= a - .03 && t < z); s.classList.toggle('roi', t >= z); });
+  }
+  const dap = .3 + .7 * Math.exp(-le * 4.5); // sóng cao nhất ngay đầu phách
+  SONG.forEach((s, k) => { s.style.transform = `scaleY(${(.1 + .9 * dap * (.35 + .65 * Math.abs(Math.sin(k * 1.9 + ph * 2.3)))).toFixed(3)})`; });
+}
+
+// Phát: một file tiếng duy nhất, màn hình vẽ lại mỗi khung theo audio.currentTime
+const am = new Audio('am/' + BAI.file); am.preload = 'auto';
+let lap = !VIDEO;
+am.onended = () => { if (lap && !VIDEO) { am.currentTime = 0; am.play(); } else window.__xongVideo = 1; };
+(function vong() { if (!am.paused) ve(am.currentTime); requestAnimationFrame(vong); })();
+function chay(tu) { // 6-video.js gọi chay(0) và ghép tiếng theo mốc __am
+  $('mo').style.display = 'none'; am.currentTime = tu || 0; ve(am.currentTime);
+  (window.__am ||= []).push({ file: BAI.file, t: Date.now() - (tu || 0) * 1000 });
+  am.play().catch(() => {});
+}
+
+const nut = $('nut');
+nut.innerHTML = '<button class="chinh" id="nut-dau">Phát từ đầu</button><button id="nut-tam">Tạm dừng</button><button id="nut-lap">Lặp: bật</button>';
+nut.onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'nut-dau') { chay(0); $('nut-tam').textContent = 'Tạm dừng'; }
+  else if (b.id === 'nut-tam') { if (am.paused) { am.play(); b.textContent = 'Tạm dừng'; } else { am.pause(); b.textContent = 'Tiếp tục'; } }
+  else if (b.id === 'nut-lap') { lap = !lap; b.textContent = 'Lặp: ' + (lap ? 'bật' : 'tắt'); }
+};
+$('mo').onclick = () => chay(0);
+
+const xem = Q.get('xem');
+if (xem !== null) { $('mo').style.display = 'none'; document.fonts.ready.then(() => ve(+xem || 0)); }
+else { ve(0); if (VIDEO) document.fonts.ready.then(() => { window.__sanSang = 1; }); }
+</script>
+</html>

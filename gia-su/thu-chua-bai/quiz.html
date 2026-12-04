@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="vi">
+<!-- Trang đố từ vựng Việt → Anh có giọng đọc: mỗi câu hiện từ tiếng Việt + 4 phương án, thanh giờ chạy hết thì hiện đáp án và đọc từ tiếng Anh.
+     Dùng chung cho mọi bài đố: quiz.html?bai=<tên bài> (đọc <tên bài>.data.js, sinh bằng dung/0-data.js từ <tên bài>.json).
+     Xem tĩnh một bước (để chụp màn): thêm &xem=<số bước> (&xem=bia: bìa, cũng là khung hình đầu của video). Xuất video: dung/6-video.js <tên bài> (mở trang với &video=1).
+     Nền, mây, cách nhấn chữ và màn theo dõi kênh lấy y như cau-dieu-kien.html. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chạy thử: đố từ vựng</title>
+<style>
+@font-face { font-family: 'SVN-Avo'; src: url('../../public/fonts/SVN-Avo.ttf') format('truetype'); font-weight: 400; }
+@font-face { font-family: 'SVN-Avo'; src: url('../../public/fonts/SVN-Avo-Bold.ttf') format('truetype'); font-weight: 700; }
+:root {
+  --bg: #EDF3F1; --text: #10201E; --text2: #3B524E; --hint: #506762;
+  --primary-text: #1C7A6C; --accent: #A85600;
+  --font: 'SVN-Avo', 'Avenir Next', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1b2422; overflow: hidden; font-family: var(--font); }
+button { font: 600 14px/1 system-ui, sans-serif; color: #dfe9e6; background: #2c3a37; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+button:hover { background: #3a4b47; }
+button.chinh { background: #48BCAA; color: #06201C; }
+
+#khung { position: absolute; left: 50%; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; background: var(--bg) url(nen/troi-pastel.png) center / cover no-repeat; color: var(--text); overflow: hidden; }
+#tien { position: absolute; left: 0; top: 0; height: 6px; width: 0; background: var(--primary-text); opacity: .55; transition: width .4s linear; }
+
+/* Mây trôi nhẹ sau nội dung: khung ngoài đưa ngang, ảnh bên trong nhấp nhô, hai nhịp khác nhau để không lặp đều. */
+#may { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#may i { position: absolute; display: block; animation: may-ngang var(--tx) ease-in-out var(--tre) infinite alternate; }
+#may img { display: block; width: 100%; opacity: var(--mo, .92); animation: may-doc var(--ty) ease-in-out var(--tre) infinite alternate; }
+@keyframes may-ngang { from { transform: translateX(calc(var(--dx) * -1)); } to { transform: translateX(var(--dx)); } }
+@keyframes may-doc { from { transform: translateY(calc(var(--dy) * -1)) scale(1); } to { transform: translateY(var(--dy)) scale(1.03); } }
+/* Mỗi cảnh chiếm cả khung, nội dung nằm giữa vùng an toàn y 150–1600 */
+.canh { position: absolute; left: 80px; right: 80px; top: 150px; height: 1450px; display: flex; flex-direction: column; justify-content: center; gap: 56px; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.canh.bat { opacity: 1; }
+.khoi { margin: 0; }
+.an { display: none !important; }
+
+/* Chữ được nhấn: từng chữ cái lớn lên + đổi cam lần lượt từ trái sang phải (hàm nhan), nói xong dịu về teal đậm, cỡ thường */
+.n { display: inline-block; transition: color .35s ease; }
+.n.dang { color: var(--accent); font-weight: 700; }
+.n.xong { color: var(--primary-text); font-weight: 700; }
+.n .c { display: inline-block; transform-origin: 50% 82%; transition: transform .35s ease; }
+.n.dang .c { transform: scale(1.08); }
+
+/* Câu đố: nhãn + số câu, từ tiếng Việt thật to, thanh giờ, 4 phương án xếp dọc (chỉ chữ, không nền từng ô) */
+#c-q { align-items: center; gap: 0; }
+#q-than { display: flex; flex-direction: column; align-items: center; width: 100%; }
+#q-dau { font: 400 44px/1.2 var(--font); color: var(--hint); letter-spacing: 1px; }
+#q-dau b { color: var(--primary-text); }
+#q-vi { font: 700 136px/1.15 var(--font); text-align: center; margin: 44px 0 0; }
+#q-loai { font: 400 46px/1.2 var(--font); color: var(--hint); margin: 18px 0 0; }
+#q-thanh { width: 720px; height: 14px; border-radius: 99px; background: rgba(16, 32, 30, .12); margin: 64px 0 76px; overflow: hidden; }
+#q-thanh i { display: block; height: 100%; width: 100%; border-radius: 99px; background: var(--primary-text); transform-origin: 0 50%; }
+#q-pa { display: grid; gap: 46px; font: 400 80px/1.15 var(--font); }
+#q-pa > span { display: block; white-space: nowrap; transition: opacity .4s ease; }
+#q-pa i { display: inline-block; width: 96px; font-style: normal; font-weight: 700; color: var(--hint); transition: color .3s ease; }
+#q-pa.xong > span { opacity: .3; }
+#q-pa.xong > span.dung { opacity: 1; }
+#q-pa.xong > span.dung i { color: var(--accent); }
+
+/* Bìa: khung hình đầu tiên của video (TikTok lấy làm ảnh bìa mặc định) nên phải nói ngay video là gì.
+   Chữ chính nằm giữa màn để còn nguyên khi lưới trang cá nhân cắt ảnh bìa về 3:4. */
+#c-bia { align-items: center; text-align: center; gap: 0; }
+#bia-nhan { font: 700 40px/1 var(--font); letter-spacing: 3px; color: var(--primary-text); background: #FFFFFF; border-radius: 99px; padding: 24px 44px 20px; box-shadow: 0 6px 24px rgba(16, 32, 30, .08); }
+#bia-tieu { font: 700 168px/1.06 var(--font); letter-spacing: -2px; margin-top: 48px; white-space: nowrap; }
+#bia-tieu span { display: block; font-size: 124px; letter-spacing: -1px; color: var(--accent); margin-top: 10px; }
+#bia-moi { font: 700 70px/1.2 var(--font); color: var(--primary-text); margin-top: 40px; }
+#bia-the { position: relative; width: 900px; margin-top: 200px; }
+#bia-ninja { position: absolute; right: 44px; top: -190px; width: 330px; }
+#bia-o { position: relative; background: #FFFFFF; border-radius: 56px; padding: 56px 40px 60px; box-shadow: 0 18px 60px rgba(16, 32, 30, .14); }
+#bia-tu { font: 700 112px/1.15 var(--font); margin: 0; }
+#bia-hoi { font: 400 48px/1.2 var(--font); color: var(--hint); margin: 10px 0 44px; }
+#bia-pa { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 26px 64px; font: 400 54px/1.15 var(--font); text-align: left; }
+#bia-pa i { display: inline-block; width: 62px; font-style: normal; font-weight: 700; color: var(--primary-text); }
+
+/* Màn mời theo dõi kênh (cuối bài): avatar kênh có chấm "+" đỏ kiểu TikTok, chạm thì "+" xoay thành dấu tích */
+#c-ket { align-items: center; text-align: center; gap: 40px; }
+#ket-av { position: relative; width: 280px; height: 280px; margin-bottom: 36px; }
+#ket-av .anh { display: grid; place-items: center; width: 280px; height: 280px; border-radius: 999px; background: #D6F0EB; overflow: hidden; box-shadow: 0 0 0 8px #FFFFFF; }
+#ket-av .anh img { width: 350px; margin: -30px 0 0 -30px; }
+#ket-av .cong { position: absolute; left: 50%; bottom: -36px; width: 76px; height: 76px; margin-left: -38px; border-radius: 999px; background: #FE2C55; box-shadow: 0 0 0 7px #FFFFFF; display: grid; place-items: center; }
+#ket-av .cong svg { width: 46px; height: 46px; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#ket-av .cong .p { stroke: #FFFFFF; }
+#ket-av .cong .t { stroke: #FE2C55; stroke-dasharray: 20; stroke-dashoffset: 20; }
+#ket-av .cham { position: absolute; left: 50%; bottom: -66px; width: 136px; height: 136px; margin-left: -68px; border-radius: 999px; background: rgba(16, 32, 30, .18); opacity: 0; }
+#ket-av.cham-vao .cham { animation: kCham 480ms ease-out both; }
+#ket-av.cham-vao .cong { animation: kAn 260ms ease-in-out; }
+#ket-av.da .cong { background: #FFFFFF; transition: background 120ms 140ms; }
+#ket-av.da .cong svg { animation: kXoay 450ms cubic-bezier(.3, .7, .3, 1) both; }
+#ket-av.da .cong .p { opacity: 0; transition: opacity 80ms 150ms; }
+#ket-av.da .cong .t { stroke-dashoffset: 0; transition: stroke-dashoffset 260ms 220ms ease-out; }
+#ket-av.tinh * { animation: none !important; transition: none !important; }
+@keyframes kCham { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes kAn { 50% { transform: scale(.82); } }
+@keyframes kXoay { from { transform: rotate(-180deg); } to { transform: rotate(0); } }
+#ket-ten { font: 700 46px/1.2 var(--font); color: var(--text2); }
+#ket-tieu { font: 700 92px/1.2 var(--font); }
+#ket-phu { font: 400 52px/1.45 var(--font); color: var(--text2); }
+
+/* Nút ngoài khung (chỉ của trang xem thử) */
+#nut { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 0 12px; }
+#mo { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(237, 243, 241, .25); cursor: pointer; }
+body.video :is(#nut, #mo, #tien) { display: none !important; }
+#mo b { font: 700 60px/1 var(--font); color: #06201C; background: #48BCAA; border-radius: 28px; padding: 44px 72px; }
+</style>
+
+<div id="khung">
+  <div id="may">
+    <i style="left:-90px;top:40px;width:520px;--dx:90px;--dy:20px;--tx:8s;--ty:4.6s;--tre:-3s"><img src="nen/may-1.png" alt=""></i>
+    <i style="left:700px;top:70px;width:460px;--dx:80px;--dy:18px;--tx:9.5s;--ty:5.4s;--tre:-7s"><img src="nen/may-2.png" alt=""></i>
+    <i style="left:440px;top:240px;width:250px;--dx:120px;--dy:14px;--tx:11s;--ty:4s;--tre:-5s;--mo:.75"><img src="nen/may-3.png" alt=""></i>
+    <i style="left:620px;top:1400px;width:640px;--dx:85px;--dy:18px;--tx:9s;--ty:5s;--tre:-10s"><img src="nen/may-6.png" alt=""></i>
+    <i style="left:-180px;top:1520px;width:860px;--dx:100px;--dy:16px;--tx:10.5s;--ty:6s;--tre:-2s"><img src="nen/may-4.png" alt=""></i>
+    <i style="left:230px;top:1700px;width:720px;--dx:75px;--dy:20px;--tx:7.5s;--ty:4.4s;--tre:-6s"><img src="nen/may-5.png" alt=""></i>
+  </div>
+
+  <section class="canh" id="c-bia">
+    <p class="khoi" id="bia-nhan"></p>
+    <p class="khoi" id="bia-tieu"></p>
+    <p class="khoi" id="bia-moi"></p>
+    <div class="khoi" id="bia-the">
+      <img id="bia-ninja" src="../../public/img/ninja.png" alt="">
+      <div id="bia-o"><p id="bia-tu"></p><p id="bia-hoi">tiếng Anh là gì?</p><div id="bia-pa"></div></div>
+    </div>
+  </section>
+
+  <section class="canh" id="c-q">
+    <div id="q-than">
+      <p class="khoi" id="q-dau"></p>
+      <p class="khoi" id="q-vi"></p>
+      <p class="khoi" id="q-loai"></p>
+      <div id="q-thanh"><i></i></div>
+      <div id="q-pa"></div>
+    </div>
+  </section>
+
+  <section class="canh" id="c-ket">
+    <div class="khoi an" id="ket-av">
+      <span class="anh"><img src="../../public/img/ninja.png" alt=""></span>
+      <i class="cham"></i>
+      <span class="cong"><svg viewBox="0 0 24 24"><path class="p" d="M12 6v12M6 12h12"/><path class="t" d="M6.5 12.5l3.8 3.8 7.2-7.6"/></svg></span>
+    </div>
+    <p class="khoi an" id="ket-ten">Migii TOEIC</p>
+    <p class="khoi an" id="ket-tieu">Bấm <span class="n" id="ket-td">theo dõi</span><br>kênh nhé!</p>
+    <p class="khoi an" id="ket-phu">Mỗi video <span class="n" id="ket-meo">tám từ hay gặp</span><br><span class="n" id="ket-gon">ngắn gọn</span>, <span class="n" id="ket-nho">dễ nhớ</span></p>
+  </section>
+
+  <div id="tien"></div>
+  <div id="mo"><b>▶ Phát</b></div>
+</div>
+<div id="nut"></div>
+
+<script>
+const Q = new URLSearchParams(location.search), VIDEO = Q.get('video') === '1';
+const TEN_BAI = /^[\w-]+$/.test(Q.get('bai') || '') ? Q.get('bai') : 'quiz-tu-vung-01';
+document.write(`<script src="${TEN_BAI}.data.js"><\/script>`);
+</script>
+<script>
+const B = window.BAI.buoc, $ = (id) => document.getElementById(id);
+const khung = $('khung');
+if (VIDEO) document.body.classList.add('video');
+const CANH = [...new Set(B.map((b) => b.canh))];
+const TEN = { q: 'Câu đố', ket: 'Theo dõi kênh' };
+const HOI = B.map((b, i) => (b.viec === 'hoi' ? i : -1)).filter((i) => i >= 0); // vị trí các bước mở câu đố
+const NGHI = 4.5; // giây từ lúc câu đố hiện tới lúc hiện đáp án (video mẫu: khoảng 4 giây)
+const BIA_GIU = 700; // ms bìa đứng thêm ở đầu video trước khi vào câu 1 (6-video.js đã ghi sẵn ~0,4 giây bìa trước đó)
+let ti = 1, luot = 0, tam = false, am = null, cho = [], thanh = null;
+
+function vua() {
+  ti = VIDEO ? innerWidth / 1080 : Math.min(innerWidth / 1080, (innerHeight - 64) / 1920);
+  khung.style.transform = `translateX(${-540 * ti}px) scale(${ti})`;
+}
+addEventListener('resize', vua); vua();
+
+const o = (el) => { const a = el.getBoundingClientRect(), k = khung.getBoundingClientRect(); return { x: (a.left - k.left) / ti, y: (a.top - k.top) / ti, w: a.width / ti, h: a.height / ti }; };
+const ngu = (ms) => new Promise((r) => { const t = setTimeout(r, ms); cho.push(() => { clearTimeout(t); r(); }); });
+const choTam = async () => { while (tam) await new Promise((r) => setTimeout(r, 80)); };
+
+// Hiện một khối: các khối đang có trượt êm về chỗ mới để cả phần vẫn ở giữa màn
+function hien(el, tinh) {
+  if (!el.classList.contains('an')) return;
+  const cu = [...el.closest('.canh').querySelectorAll('.khoi:not(.an)')].map((e) => [e, o(e).y]);
+  el.classList.remove('an');
+  if (tinh) return;
+  for (const [e, y] of cu) { const d = y - o(e).y; if (Math.abs(d) > 1) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  el.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+
+// Tách chữ của phần tử thành từng chữ cái (span.c) để cho lớn lên lần lượt; giữ nguyên <br> và khoảng trắng
+function tachChu(el) {
+  if (el.querySelector('.c')) return;
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nut = [];
+  while (w.nextNode()) nut.push(w.currentNode);
+  for (const t of nut) {
+    const f = document.createDocumentFragment();
+    for (const ch of Array.from(t.textContent.normalize('NFC'))) {
+      if (/\s/.test(ch)) f.append(ch); else { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; f.append(c); }
+    }
+    t.replaceWith(f);
+  }
+}
+// Nhấn: từng chữ cái lớn lên rồi đổi cam + đậm, lần lượt từ trái sang phải; xong vẫn lớn hơn thường một chút cho tới khi dịu
+function nhan(el, tinh) {
+  const mauCu = getComputedStyle(el).color, damCu = getComputedStyle(el).fontWeight;
+  tachChu(el);
+  el.classList.remove('xong'); el.classList.add('dang');
+  if (tinh) return;
+  const cs = [...el.querySelectorAll('.c')], buoc = Math.max(28, Math.min(75, 760 / Math.max(1, cs.length)));
+  cs.forEach((c, k) => c.animate([
+    { transform: 'scale(1)', color: mauCu, fontWeight: damCu },
+    { transform: 'scale(1.36)', color: 'var(--accent)', fontWeight: 700, offset: .5 },
+    { transform: 'scale(1.08)', color: 'var(--accent)', fontWeight: 700 },
+  ], { duration: 460, delay: k * buoc, easing: 'ease-out', fill: 'backwards' }));
+}
+const diu = () => document.querySelectorAll('#c-ket .n.dang').forEach((e) => { e.classList.remove('dang'); e.classList.add('xong'); });
+
+// Bìa: tên loạt + số video, lời mời, và câu 1 làm mồi. Chữ đổi được bằng "bia": { "tieu": [dòng 1, dòng 2], "moi": … } trong <bài>.json
+function bayBia() {
+  const bia = window.BAI.bia || {}, q = B[HOI[0]].q, so = window.BAI.so || +(TEN_BAI.match(/(\d+)$/) || [])[1] || 0;
+  const tieu = bia.tieu || ['Đố từ vựng', 'tiếng Anh B1'];
+  $('bia-nhan').textContent = `${so ? `SỐ ${so}  ·  ` : ''}${HOI.length} TỪ`;
+  $('bia-tieu').innerHTML = `${tieu[0]}<span>${tieu[1] || ''}</span>`;
+  $('bia-moi').textContent = bia.moi || 'Bạn đúng mấy câu?';
+  $('bia-tu').textContent = q.vi;
+  $('bia-pa').innerHTML = q.pa.map((t, k) => `<span><i>${'ABCD'[k]}</i>${t}</span>`).join('');
+  // Tiêu đề dài thì thu chữ lại cho vừa một dòng (không xuống dòng giữa cụm)
+  document.fonts.ready.then(() => { const t = $('bia-tieu'); for (let c = 168; t.offsetWidth > 940 && c > 110;) t.style.fontSize = (c -= 4) + 'px'; });
+}
+// Bày một câu đố lên màn (chưa có đáp án). i = vị trí bước 'hoi' trong B
+function bayCau(i, tinh) {
+  const q = B[i].q, so = HOI.indexOf(i) + 1;
+  $('q-dau').innerHTML = `${window.BAI.nhan_de || 'Từ vựng'} &nbsp;·&nbsp; <b>${so}/${HOI.length}</b>`;
+  $('q-vi').textContent = q.vi; $('q-loai').textContent = q.loai || '';
+  const pa = $('q-pa'); pa.className = '';
+  pa.innerHTML = q.pa.map((t, k) => `<span${k === q.dung ? ' class="dung"' : ''}><i>${'ABCD'[k]}</i><b class="n" style="font-weight:inherit">${t}</b></span>`).join('');
+  if (thanh) thanh.cancel(); thanh = null;
+  $('q-than').style.opacity = '';
+  if (tinh) return;
+  $('q-than').animate([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  thanh = $('q-thanh').firstElementChild.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: NGHI * 1000, easing: 'linear', fill: 'forwards' });
+}
+// Hiện đáp án: phương án sai mờ đi, phương án đúng lớn dần từng chữ cái + đổi cam
+function dap(tinh) {
+  $('q-pa').classList.add('xong');
+  const i = $('q-thanh').firstElementChild;
+  if (thanh) thanh.finish(); else i.style.transform = 'scaleX(0)';
+  nhan($('q-pa').querySelector('.dung .n'), tinh);
+}
+// Chạm chấm "+" dưới avatar: vòng mờ, rồi "+" xoay thành dấu tích (như bấm follow trên TikTok)
+function theoDoi(tinh) {
+  const a = $('ket-av');
+  if (tinh) { a.classList.add('tinh', 'da'); return; }
+  a.classList.add('cham-vao'); setTimeout(() => a.classList.add('da'), 130);
+}
+function doiCanh(c) {
+  document.querySelectorAll('.canh').forEach((e) => e.classList.toggle('bat', e.id === 'c-' + c));
+  document.querySelectorAll('#nut button[data-c]').forEach((b) => b.classList.toggle('chinh', b.dataset.c === c));
+}
+function xoa() {
+  document.querySelectorAll('#c-ket .khoi').forEach((e) => e.classList.add('an'));
+  document.querySelectorAll('.n').forEach((e) => { e.classList.remove('dang', 'xong'); e.getAnimations({ subtree: true }).forEach((x) => x.cancel()); });
+  $('ket-av').classList.remove('cham-vao', 'da', 'tinh');
+  if (thanh) thanh.cancel(); thanh = null; $('q-thanh').firstElementChild.style.transform = '';
+}
+// Bày ngay (không tiếng, không hiệu ứng) màn hình ở bước i
+function bay(i) {
+  xoa(); doiCanh(B[i].canh);
+  if (B[i].viec === 'hoi') { bayCau(i, true); $('q-thanh').firstElementChild.style.transform = 'scaleX(.45)'; return; }
+  if (B[i].viec === 'dap') { bayCau(i - 1, true); dap(true); return; }
+  for (let k = B.findIndex((b) => b.canh === B[i].canh); k <= i; k++) {
+    diu(); (B[k].hien || []).forEach((id) => hien($(id), true)); (B[k].nhan || []).forEach((id) => nhan($(id), true));
+    if (B[k].viec === 'theo-doi') theoDoi(true);
+  }
+}
+
+// Phát tiếng của một bước; trả về { dai (ms), xong (promise) }
+async function phat(b) {
+  am = new Audio('am/' + b.file);
+  const a = am, xong = new Promise((r) => { a.onended = r; a.onerror = r; });
+  await new Promise((r) => { a.onloadedmetadata = r; a.onerror = r; setTimeout(r, 1500); });
+  const dai = (isFinite(a.duration) && a.duration ? a.duration : 2.5) * 1000;
+  return { dai, xong, chay: () => { (window.__am ||= []).push({ file: b.file, t: Date.now() }); a.play().catch(() => {}); } }; // 6-video.js ghép tiếng theo mốc __am
+}
+
+async function chay(tu) {
+  const l = ++luot;
+  cho.splice(0).forEach((f) => f()); if (am) am.pause();
+  tam = false; $('nut-tam').textContent = 'Tạm dừng'; $('mo').style.display = 'none';
+  xoa();
+  if (tu === 0) { doiCanh('bia'); await ngu(BIA_GIU); if (l !== luot) return; $('q-than').style.opacity = 0; } // phát từ đầu: bìa trước, rồi mới vào câu 1
+  doiCanh(B[tu].canh); await ngu(350);
+  for (let i = tu; i < B.length && l === luot; i++) {
+    const b = B[i];
+    if (i > tu && b.canh !== B[i - 1].canh) { xoa(); doiCanh(b.canh); await ngu(420); if (l !== luot) return; }
+    $('tien').style.width = (100 * (i + 1) / B.length) + '%';
+    const p = await phat(b); if (l !== luot) return;
+    if (b.viec === 'hoi') {
+      if (i > tu && B[i - 1].viec === 'dap') { await $('q-than').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished.then((x) => x.cancel()); if (l !== luot) return; }
+      bayCau(i); const t0 = performance.now(); p.chay();
+      await p.xong; if (l !== luot) return;
+      await ngu(Math.max(0, NGHI * 1000 - (performance.now() - t0))); await choTam();
+    } else if (b.viec === 'dap') {
+      if ($('q-vi').textContent !== B[i - 1].q.vi) bayCau(i - 1, true); // nhảy thẳng vào bước đáp án từ nút xem thử
+      dap(); p.chay();
+      await p.xong; if (l !== luot) return;
+      await ngu((b.nghi || 1) * 1000); await choTam();
+    } else {
+      diu();
+      (b.hien || []).forEach((id) => hien($(id)));
+      const n = (b.nhan || []).length;
+      p.chay();
+      (b.nhan || []).forEach((id, k) => setTimeout(() => l === luot && nhan($(id)), Math.max(150, p.dai * (k + 1) / (n + 1) - 250)));
+      if (b.viec === 'theo-doi') setTimeout(() => l === luot && theoDoi(), p.dai * 0.7);
+      await p.xong; if (l !== luot) return;
+      await choTam();
+      await ngu((b.nghi || 0) * 1000); await choTam();
+    }
+  }
+  if (l === luot) window.__xongVideo = 1;
+}
+
+// Nút của trang xem thử
+const nut = $('nut');
+nut.insertAdjacentHTML('beforeend', '<button class="chinh" id="nut-dau">Phát từ đầu</button><button id="nut-tam">Tạm dừng</button><button id="nut-bia">Bìa</button>');
+HOI.forEach((i, k) => nut.insertAdjacentHTML('beforeend', `<button data-i="${i}">Câu ${k + 1}</button>`));
+nut.insertAdjacentHTML('beforeend', `<button data-i="${B.findIndex((b) => b.canh === 'ket')}">${TEN.ket}</button>`);
+nut.onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'nut-dau') chay(0);
+  else if (b.id === 'nut-bia') { luot++; cho.splice(0).forEach((f) => f()); if (am) am.pause(); $('mo').style.display = 'none'; xoa(); doiCanh('bia'); }
+  else if (b.id === 'nut-tam') {
+    tam = !tam; b.textContent = tam ? 'Tiếp tục' : 'Tạm dừng';
+    if (am) tam ? am.pause() : (am.ended || am.play().catch(() => {}));
+    if (thanh && thanh.playState !== 'finished') tam ? thanh.pause() : thanh.play();
+  } else if (+b.dataset.i >= 0) chay(+b.dataset.i);
+};
+$('mo').onclick = () => chay(0);
+
+const xem = Q.get('xem');
+bayBia();
+if (xem === 'bia') { $('mo').style.display = 'none'; doiCanh('bia'); }
+else if (xem !== null) { $('mo').style.display = 'none'; document.fonts.ready.then(() => bay(Math.min(B.length - 1, +xem))); }
+else if (VIDEO) { xoa(); doiCanh('bia'); document.fonts.ready.then(() => { window.__sanSang = 1; }); } // khung hình đầu tiên của video là bìa
+else doiCanh('bia');
+</script>
+</html>

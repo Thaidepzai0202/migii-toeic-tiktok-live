@@ -11,6 +11,7 @@ const argv = process.argv.slice(2);
 const giaTri = (k) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : null);
 const ten = argv.find((a, i) => !a.startsWith('--') && argv[i - 1] !== '--nhac') || 'cau-dieu-kien';
 const NHAC = argv.includes('--khong-nhac') ? null : path.join(ROOT, 'public', 'audio', giaTri('--nhac') || 'video-chill-lofi.m4a');
+const TRANG = JSON.parse(fs.readFileSync(path.join(GOC, `${ten}.json`), 'utf8')).trang || ten; // trang dùng chung cho nhiều bài (quiz.html) hoặc trang riêng của bài
 const RA = path.join(ROOT, 'data', 'video');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const GIONG_LUFS = -14.5, NHAC_DUOI = 12;
@@ -45,9 +46,13 @@ const doTo = (f) => Number((spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i
     const js = async (e) => (await goi('Runtime.evaluate', { expression: e, returnByValue: true })).result.result?.value;
     await goi('Runtime.enable'); await goi('Page.enable');
     await goi('Emulation.setDeviceMetricsOverride', { width: 540, height: 960, deviceScaleFactor: 2, mobile: false });
-    await goi('Page.navigate', { url: `file://${path.join(GOC, `${ten}.html`)}?video=1` });
+    await goi('Page.navigate', { url: `file://${path.join(GOC, `${TRANG}.html`)}?bai=${ten}&video=1` });
     for (let k = 0; !(await js('!!window.__sanSang')); k++) { if (k > 100) throw new Error('Trang không sẵn sàng'); await ngu(100); }
     await ngu(1200); // ảnh nền, mây, Ninja tải xong
+    if (await js("!!document.querySelector('#c-bia.bat')")) { // trang có bìa (quiz.html): khung hình đầu là bìa, xuất thêm ảnh rời để tải lên làm ảnh bìa
+      fs.mkdirSync(RA, { recursive: true });
+      fs.writeFileSync(path.join(RA, `chua-bai-${ten}-bia.png`), Buffer.from((await goi('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
+    }
     console.log(`🎬 Ghi bài ${ten}…`);
     await goi('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
     await ngu(400);

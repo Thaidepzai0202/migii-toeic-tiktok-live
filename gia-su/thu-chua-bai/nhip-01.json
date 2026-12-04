@@ -1,0 +1,33 @@
+{
+  "ten": "Học từ theo nhịp: deadline (bản thử 1)",
+  "trang": "nhip",
+  "bpm": 90,
+  "so_o": 9,
+  "tu": "deadline",
+  "ipa": "/ˈdedlaɪn/",
+  "loai": "danh từ",
+  "vi": "hạn chót",
+  "buoc": [
+    {"o": 1, "phach": 1, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:0:2:A3 line:2:4:C4"},
+    {"o": 1, "phach": 3, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:8:2:C4 line:10:4:E4"},
+    {"o": 2, "phach": 1, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:0:2:E4 line:2:6:G4"},
+    {"o": 2, "phach": 3, "l": "vi", "t": "Hạn chót", "viec": "nghia", "im": true},
+
+    {"o": 3, "phach": 1, "l": "en", "t": "It's the last day to finish your work.", "viec": "dong", "vi": "Ngày cuối cùng để làm xong việc.", "vua": 3.5, "an_o": 5,
+     "hat": "It's:-2:1:D4 the:-1:1:D4 last:0:2:E4 day:2:3:G4 to:5:1:E4 fin-:6:2:D4 ish:8:2:D4 your:10:2:E4 work.:12:4:D4"},
+    {"o": 4, "phach": 1, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:0:2:E4 line:2:4:C4"},
+    {"o": 4, "phach": 3, "l": "vi", "t": "Hạn chót", "viec": "nghia", "im": true},
+    {"o": 4, "phach": 3, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:8:2:D4 line:10:4:A3"},
+
+    {"o": 5, "phach": 1, "l": "en", "t": "The deadline is Friday.", "viec": "dong", "vi": "Hạn chót là thứ Sáu.", "vua": 3, "an_o": 7,
+     "hat": "The:-1:1:C4 dead-:0:2:F4 line:2:2:E4 is:4:2:C4 Fri-:6:2:A3 day.:8:4:C4"},
+    {"o": 6, "phach": 1, "l": "en", "t": "Don't miss the deadline!", "viec": "dong", "vi": "Đừng lỡ hạn chót!", "vua": 2.5, "hien_o": 5, "an_o": 7,
+     "hat": "Don't:0:2:G4 miss:2:2:G4 the:4:2:E4 dead-:6:2:D4 line!:8:6:C4"},
+
+    {"o": 7, "phach": 1, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:0:2:D4 line:2:4:B3"},
+    {"o": 7, "phach": 3, "l": "vi", "t": "Hạn chót", "viec": "nghia", "im": true},
+    {"o": 7, "phach": 3, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:8:2:D4 line:10:4:E4"},
+    {"o": 8, "phach": 1, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:0:2:E4 line:2:4:C4"},
+    {"o": 8, "phach": 3, "l": "en", "t": "deadline", "viec": "tu", "hat": "dead-:8:2:C4 line:10:6:A3"}
+  ]
+}

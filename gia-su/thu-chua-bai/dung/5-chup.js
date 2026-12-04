@@ -26,13 +26,18 @@ const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
   const buoc = dir('tung-buoc'), canh = dir('canh-day-du');
   let n = 0;
   for (let i = 0; i < bai.buoc.length; i++) {
-    await goi('Page.navigate', { url: `file://${path.join(GOC, `${ten}.html`)}?xem=${i}` });
+    await goi('Page.navigate', { url: `file://${path.join(GOC, `${bai.trang || ten}.html`)}?bai=${ten}&xem=${i}` }); // bai.trang: trang dùng chung cho nhiều bài (quiz.html)
     await ngu(700);
     const png = Buffer.from((await goi('Page.captureScreenshot', { clip: { x: 0, y: 0, width: 1080, height: 1920, scale: 1 } })).data, 'base64');
     const c = bai.buoc[i].canh, so = String(i + 1).padStart(2, '0');
     fs.writeFileSync(path.join(buoc, `${so}-${c}.png`), png);
     const het = i === bai.buoc.length - 1 || bai.buoc[i + 1].canh !== c;
     if (het || bai.buoc[i].viec === 'dem') fs.writeFileSync(path.join(canh, `${String(++n).padStart(2, '0')}-${c}${het ? '' : '-dang-dem'}.png`), png);
+  }
+  if (bai.trang === 'quiz') { // bìa = khung hình đầu của video
+    await goi('Page.navigate', { url: `file://${path.join(GOC, 'quiz.html')}?bai=${ten}&xem=bia` });
+    await ngu(900);
+    fs.writeFileSync(path.join(GOC, 'png', ten, 'bia.png'), Buffer.from((await goi('Page.captureScreenshot', { clip: { x: 0, y: 0, width: 1080, height: 1920, scale: 1 } })).data, 'base64'));
   }
   console.log(`${bai.buoc.length} ảnh từng bước, ${n} ảnh cảnh đầy đủ → ${path.join(GOC, 'png', ten)}`);
   ws.close(); ch.kill();
