@@ -1013,6 +1013,71 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const qs = new URLSearchParams(location.search);
+// Bộ giao diện của kênh (skin.js): CSS phủ + lớp nền động chèn vào đầu #stage. Server báo bộ đang chọn trong state.skin ('' = giao diện thường);
+// đổi trên màn điều khiển thì trang tự gỡ bộ cũ, dựng bộ mới ngay, không tải lại trang. Xem thử bộ khác: thêm ?skin=bien (hoặc ?skin= để về
+// giao diện thường) — khi đó trang KHÔNG theo server.
+const SKIN_FIXED = qs.has('skin') ? qs.get('skin') : null;
+let skinNow = null; // bộ đang dựng trên trang (null = chưa dựng gì)
+function applySkin(id) {
+  if (id === skinNow) return;
+  skinNow = id;
+  const ver = (applySkin.v = (applySkin.v || 0) + 1);
+  fetch('skin.json?skin=' + encodeURIComponent(id)).then((r) => r.json()).then((k) => {
+    if (ver !== applySkin.v) return; // đã đổi sang bộ khác trong lúc chờ
+    document.getElementById('skinCss')?.remove();
+    document.querySelectorAll('#stage > :is(.skinbg, .skinfg, .skintr, .skinfin)').forEach((e) => e.remove());
+    // bỏ các lần giữ màn của chuyển cảnh bộ cũ (nếu đang chạy dở)
+    clearTimeout(skinHold.t); skinHold.t = 0; skinHold.pass = false;
+    clearTimeout(skinFinHold.t); skinFinHold.t = 0; skinFinHold.pass = false;
+    skinTr = skinFin = null;
+    if (k.id) {
+      document.documentElement.dataset.skin = k.id;
+      document.head.insertAdjacentHTML('beforeend', `<style id="skinCss">${k.css}</style>`);
+      $('stage').insertAdjacentHTML('afterbegin', k.bg);
+      skinTr = k.tr;
+      skinFin = k.fin;
+    } else delete document.documentElement.dataset.skin;
+    if (state) render();
+  }).catch(() => { if (ver === applySkin.v) skinNow = null; }); // lỗi mạng: lần state sau thử lại
+}
+if (SKIN_FIXED != null) applySkin(SKIN_FIXED);
+// Chuyển cảnh riêng của bộ giao diện (skins/*.js: lớp .skintr chạy khi có class .go; skinTr = { swap, total } ms). Khác Ninja lướt qua thường ngày:
+// màn CŨ đứng nguyên tới lúc lớp phủ che kín (swap) rồi mới dựng màn mới, nên render() bị hoãn trong khoảng đó. state vẫn cập nhật,
+// hết hoãn thì dựng theo state mới nhất. Trả về true = render() dừng lại, chưa dựng.
+let skinTr = null, skinFin = null;
+// Màn chuyển sang VỀ ĐÍCH riêng của bộ giao diện (skins/*.js: lớp .skinfin, skinFin = { swap, total } ms), thay #boost (tia sáng xoay + Ninja đỏ).
+// Cùng cách với skinHold: màn chơi đang hiện đứng yên tới lúc lớp phủ che kín rồi mới dựng câu về đích; boostFx của từng game chỉ điền chữ.
+// Màn chơi có giao diện lửa "về đích" không (chỉ trong lúc hỏi và công bố):
+//   ván tăng tốc Thế chữ, bảng cuối Bricky, câu đỏ Thêm bớt 1 chữ; Word: câu cuối = chặng về đích; chặng về đích dùng chung (server.js markFinish).
+const fireOf = (s) => ['question', 'reveal'].includes(s.phase) && (((s.q?.mode === 'chain' || s.q?.mode === 'bricky') && !!s.q.final) || (s.q?.mode === 'oneletter' && !!s.q.red) || !!s.race?.final || !!s.fin);
+function skinFinRun() {
+  const el = document.querySelector('.skinfin');
+  if (!el) return false;
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  clearTimeout(skinFinRun.t);
+  skinFinRun.t = setTimeout(() => el.classList.remove('go'), skinFin.total);
+  return true;
+}
+function skinFinHold(s, screen) {
+  if (skinFinHold.t) return true;
+  if (skinFinHold.pass) { skinFinHold.pass = false; return false; }
+  // chỉ khi đang ở màn chơi thường mà câu mới bật giao diện lửa (câu / bảng / ván về đích đầu tiên, đồng hồ còn đứng)
+  if (screen !== 'play' || dashFx.screen !== 'play' || $('stage').classList.contains('fire') || s.phase !== 'question' || !fireOf(s)) return false;
+  if (!skinFinRun()) return false;
+  skinFinHold.t = setTimeout(() => { skinFinHold.t = 0; skinFinHold.pass = true; render(); }, skinFin.swap);
+  return true;
+}
+function skinHold(screen) {
+  if (skinHold.t) return true;                                         // đang chờ lớp phủ che kín
+  if (skinHold.pass) { skinHold.pass = false; return false; }          // vừa che kín: cho dựng màn mới
+  const el = document.querySelector('.skintr');
+  if (!el || !dashFx.screen || dashFx.screen === screen) return false; // không đổi màn, hoặc lần đầu mở trang
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  clearTimeout(skinHold.t2);
+  skinHold.t2 = setTimeout(() => el.classList.remove('go'), skinTr.total);
+  skinHold.t = setTimeout(() => { skinHold.t = 0; skinHold.pass = true; render(); }, skinTr.swap);
+  return true;
+}
 // ?mute=1: bản xem trước nhúng trong màn điều khiển — không phát tiếng, không đọc
 let muted = qs.has('mute'); // server chạy thử --mute cũng ép im lặng (không lọt tiếng vào phiên live thật)
 
@@ -1344,13 +1409,15 @@ function dashFx(screen) {
   const prev = dashFx.screen;
   dashFx.screen = screen;
   if (!prev || prev === screen) return; // lần đầu mở trang: không chạy
-  const el = $('dash');
-  clearTimeout(dashFx.t);
-  el.classList.remove('on');
-  el.querySelector('img').src = `img/ninja-dash.gif?n=${(dashFx.n = (dashFx.n || 0) + 1)}`;
-  void el.offsetWidth;
-  el.classList.add('on');
-  dashFx.t = setTimeout(() => el.classList.remove('on'), 1900);
+  if (!skinTr) { // bộ giao diện có chuyển cảnh riêng (skinHold) thì không chạy lớp trắng + Ninja lướt
+    const el = $('dash');
+    clearTimeout(dashFx.t);
+    el.classList.remove('on');
+    el.querySelector('img').src = `img/ninja-dash.gif?n=${(dashFx.n = (dashFx.n || 0) + 1)}`;
+    void el.offsetWidth;
+    el.classList.add('on');
+    dashFx.t = setTimeout(() => el.classList.remove('on'), 1900);
+  }
   // màn mới: các khối bay từ ngoài vào ghép lại (theme-light.css: #stage.fly), bắt đầu lúc lớp trắng của Ninja tan
   const st = $('stage');
   clearTimeout(dashFx.t2);
@@ -1364,12 +1431,13 @@ function render() {
   const s = state;
   if (pendingReload && (!s || ['idle', 'break', 'podium'].includes(s.phase))) return location.reload();
   if (!s || s.phase === 'idle') return;
-  dashFx(['break', 'podium', 'outro'].includes(s.phase) ? s.phase : 'play');
+  const scrNow = ['break', 'podium', 'outro'].includes(s.phase) ? s.phase : 'play';
+  if (skinTr && skinHold(scrNow)) return;
+  if (skinFin && skinFinHold(s, scrNow)) return;
+  dashFx(scrNow);
   // ván tăng tốc / bảng cuối / chặng về đích: giao diện lửa CHỈ trong lúc hỏi và công bố. Đặt trước các nhánh return của màn chờ / vinh danh / cảm ơn
   // để những màn đó luôn về nền thường (19/11/2026 người dùng: vinh danh sau về đích phải nền thường, không nền đỏ).
-  $('stage').classList.toggle('fire', (((s.q?.mode === 'chain' || s.q?.mode === 'bricky') && !!s.q.final) || (s.q?.mode === 'oneletter' && !!s.q.red)) && ['question', 'reveal'].includes(s.phase));
-  if (s.race?.final && ['question', 'reveal'].includes(s.phase)) $('stage').classList.add('fire'); // Word: câu cuối = chặng về đích, cùng giao diện lửa
-  if (s.fin && ['question', 'reveal'].includes(s.phase)) $('stage').classList.add('fire'); // chặng về đích dùng chung (server.js markFinish): câu / bảng cuối của lượt
+  $('stage').classList.toggle('fire', fireOf(s));
   $('stage').classList.toggle('hsky', s.q?.mode === 'hunt' && ['question', 'reveal'].includes(s.phase) && !$('stage').classList.contains('fire')); // Săn từ: nền mây trôi (về đích thì nhường nền lửa)
   raceUpdate(s);
   if (s.phase === 'outro') { $('breakScr').classList.remove('on'); $('podiumScr').classList.remove('on'); return renderOutro(s); }
@@ -2241,11 +2309,23 @@ function huntPowerFx(q) {
 // Server cho đồng hồ đứng thêm (CHAIN_FINAL_GRACE) nên lớp này không ăn vào giờ chơi. Sau đó màn chơi mang lớp .fire (theme-light.css).
 // Bricky dùng lại cho bảng cuối: truyền o = { title, sub } để đổi chữ lớn và dòng phụ; Thế chữ gọi boostFx(q) như cũ.
 function boostFx(q, o) {
+  const title = o?.title || 'TĂNG TỐC', size = o?.size ? `font-size:${o.size}px;white-space:nowrap` : ''; // chữ dài hơn "TĂNG TỐC" thì thu cỡ cho vừa một dòng
+  const sub = o?.sub || `Ván cuối · từ <b>${q.cur.length} chữ</b> · đổi ${q.max > 1 ? '1 hoặc <em class="two">2 chữ</em>' : '<b>1 chữ</b>'}`;
+  // bộ giao diện có màn chuyển về đích riêng (skinFinHold đã chạy lớp .skinfin): chỉ điền chữ vào lớp đó
+  const sk = skinFin && document.querySelector('.skinfin');
+  if (sk) {
+    sk.querySelector('.sb-fin-t').textContent = title;
+    sk.querySelector('.sb-fin-t').style.cssText = size;
+    sk.querySelector('.sb-fin-s').innerHTML = sub;
+    if (!sk.classList.contains('go')) skinFinRun();
+    beep(220, .5, .16); setTimeout(() => beep(330, .4, .16), 180); setTimeout(() => beep(660, .6, .18), 900);
+    return;
+  }
   const el = $('boost');
   const bt = el.querySelector('.bt');
-  bt.textContent = o?.title || 'TĂNG TỐC';
-  bt.style.cssText = o?.size ? `font-size:${o.size}px;white-space:nowrap` : ''; // chữ dài hơn "TĂNG TỐC" thì thu cỡ cho vừa một dòng
-  el.querySelector('.bs').innerHTML = o?.sub || `Ván cuối · từ <b>${q.cur.length} chữ</b> · đổi ${q.max > 1 ? '1 hoặc <em class="two">2 chữ</em>' : '<b>1 chữ</b>'}`;
+  bt.textContent = title;
+  bt.style.cssText = size;
+  el.querySelector('.bs').innerHTML = sub;
   clearTimeout(boostFx.t);
   el.classList.remove('on');
   void el.offsetWidth;
@@ -3182,6 +3262,7 @@ function connect() {
     if (m.type === 'state') {
       if (m.cfg?.mute && !muted) { muted = true; try { actx?.suspend(); speechSynthesis.cancel(); document.querySelectorAll('audio').forEach((a) => a.pause()); } catch {} }
       if (m.ui) { if (!uiVer) uiVer = m.ui; else if (m.ui !== uiVer) pendingReload = true; }
+      if (SKIN_FIXED == null && typeof m.skin === 'string') applySkin(m.skin); // bộ giao diện của kênh (đổi trên màn điều khiển)
       state = m; clockSkew = m.now - Date.now(); render(); applyMusic(); fx.onState(m);
       if (m.program) document.title = `${kenhTen(m.program)}Đố từ vựng TOEIC · Migii`;
     } else if (m.type === 'feed' && state) {

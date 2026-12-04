@@ -169,6 +169,9 @@
           <select id="fLevel"><option value="easy">Dễ (Basic)</option><option value="mid">Vừa (Basic + 500–650)</option><option value="hard">Khó (500–800+)</option><option value="all">Tất cả</option></select></label>
       </div>
       <div class="sound">
+        <label class="f">🎨 Giao diện kênh (đổi ngay trên màn live)
+          <select id="fSkin"></select>
+          <span style="color:var(--muted);font-size:12px;font-weight:500;line-height:1.4">Lưu riêng cho kênh này (mỗi kênh một server); server tự bật lại vẫn giữ.</span></label>
         <label class="f">🏫 Thể loại live (đổi từ lượt sau)
           <select id="fStyle"><option value="program">🔄 Chương trình xoay vòng (học ↔ giải trí)</option><option value="quiz">Đố từ liên tục</option><option value="class">Lớp học: cô giảng → kiểm tra, gọi tên</option></select></label>
         <div id="segInfo" style="font-size:13px;opacity:.85;margin:2px 0 8px;line-height:1.5"></div>
@@ -353,7 +356,17 @@ function render() {
     return `<div class="it ${cls}"><span class="t">${tm.slice(3)}</span><span class="nm">${f.bot ? '🤖 ' : ''}${esc(f.name)}</span><span class="tx ko">${tx}</span></div>`;
   }).join('') || '<div class="empty">Chưa có bình luận</div>';
 
+  fillSkin(s);
   if (!cfgDirty) fillCfg(s.cfg);
+}
+
+// Giao diện kênh (server.js setSkin): đổi là áp dụng ngay, màn live tự thay bộ giao diện
+function fillSkin(s) {
+  const el = $('fSkin');
+  if (!s.skins) return;
+  const opts = s.skins.map((k) => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('');
+  if (el.dataset.opts !== opts) { el.innerHTML = opts; el.dataset.opts = opts; }
+  if (document.activeElement !== el) el.value = s.skin || '';
 }
 
 function fillCfg(c) {
@@ -389,6 +402,7 @@ $('fBots').oninput = () => { $('vBots').textContent = +$('fBots').value || 'tắ
 $('fStyle').onchange = () => { send('config', { cfg: { style: $('fStyle').value } }); toast({ class: 'Lớp học bắt đầu từ lượt sau', quiz: 'Đố từ liên tục từ lượt sau', program: 'Chương trình xoay vòng từ lượt sau' }[$('fStyle').value]); };
 $('fMode').onchange = () => { send('config', { cfg: { mode: $('fMode').value } }); toast('Đổi kiểu chơi từ câu sau'); };
 $('fAi').onchange = () => send('config', { cfg: { ai: $('fAi').checked } });
+$('fSkin').onchange = () => { send('skin', { skin: $('fSkin').value }); toast(`Giao diện: ${$('fSkin').selectedOptions[0].textContent}`); $('fSkin').blur(); };
 $('bApply').onclick = () => { send('config', { cfg: readCfg() }); cfgDirty = false; toast('Đã lưu cài đặt'); };
 $('bApplyNow').onclick = () => { send('config', { cfg: { ...readCfg(), applyNow: true } }); cfgDirty = false; toast('Đã áp dụng cả lượt này'); };
 

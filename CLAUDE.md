@@ -49,6 +49,31 @@ Live là phát công khai, nên mọi chữ trên màn và lời đọc theo lu�
   bảng vàng, không được khen "nhanh nhất", không chiếm hạng của người thật, không làm MVP / kỷ lục Thế chữ. Tắt: `--bots 0`.
   Thêm khung mới thì thêm cách chơi cho bot trong `bots.js` và gọi `botsAsk`/`botsCross`/`botsChain` ở `server.js`.
 
+## Giao diện theo kênh (`skin.js`, `skins/`)
+
+Người dùng chốt 04/12/2026: dùng **cả hai** bộ giao diện, mỗi bộ một kênh riêng cho người xem đỡ nhàm; mục tiêu live nhiều kênh cùng lúc, mỗi kênh
+một giao diện. **Đổi trên màn điều khiển** của từng kênh (ô "Giao diện kênh", có hiệu lực ngay, màn live tự thay không tải lại trang); lựa chọn lưu ở
+`data/giao-dien-<cổng>[-<tag>].json` nên server tự bật lại vẫn giữ. Cũng bật được bằng `--skin troi | bien` (hoặc `SKIN=…`); bật lại với cờ khác
+lúc lưu thì theo cờ. Đừng ghi `SKIN` vào `.env` khi chạy nhiều kênh: `data/live2.sh` cũng đọc `.env`. Xem thử: `http://localhost:8788/?skin=bien`.
+
+- **Bầu trời** (`skins/troi.js`): chỉ màu xanh da trời, không mặt trời; tượng Nữ thần Tự do mờ ở nền, to gấp 3 bản đầu (người dùng yêu cầu;
+  hình CC0 từ Wikimedia Commons, `public/img/nen/tuong-tu-do.svg`). Màn về đích = **mưa gió bão sấm chớp**.
+- **Đại dương** (`skins/bien.js`): ưu tiên **hiệu ứng giọt nước**. Màn về đích = **dung nham**.
+- **Chuyển cảnh** (người dùng đặt 04/12/2026, thay Ninja lướt qua thường ngày khi có bộ giao diện): Bầu trời = Ninja cưỡi mây bay vào giữa,
+  **nhiều đám mây khác nhau** ùa vào che hết phía sau trừ Ninja, Ninja bay đi rồi mây tản ra (bản hai khối mây trắng lớn bị chê "trống trải");
+  Đại dương = Ninja đội mũ chụp thợ lặn đi ngang qua, bong bóng từ dưới thổi lên nhiều dần, che khuất rồi chuyển màn (bong bóng phải
+  **trông thật**: bóng kính trong + khối nước sủi bọt, không vẽ hình tròn trắng đặc). Ninja trong chuyển cảnh là **ảnh động**
+  `public/img/ninja-luot.webp`, dựng từ `ninja-dash.gif` bằng `node skins/build_ninja.js` (tách nền; cần ffmpeg + img2webp).
+- **Chuyển sang màn về đích** (người dùng đặt 04/12/2026, thay màn chuyển chung `#boost` khi có bộ giao diện), dài **gấp đôi** chuyển cảnh thường:
+  Bầu trời = mây ùa vào rồi đen lại, ngả xanh thành mây giông (mưa, chớp, sét); Đại dương = núi lửa phun trào, **không** tia sáng xoay phía sau,
+  dung nham dâng che màn. `skinFinHold` (public/index.html) giữ màn cũ tới lúc che kín; `boostFx` chỉ điền chữ. Đồng hồ câu về đích đứng ít nhất
+  bằng màn chuyển (`finWait` trong server.js). Quay thử trong game thật: `node design/src/man_cho/quay_ve_dich.js` → video trên trang so sánh. Màn cũ đứng yên tới lúc bị che kín mới dựng màn mới
+  (`skinHold` trong `public/index.html` hoãn `render()` theo `tr.swap`); đổi nhịp thì sửa cả keyframes lẫn `exports.tr` trong `skins/`.
+- Các ý trên là người dùng đặt, đừng tự đổi. Bộ giao diện phủ lên CSS của game lúc server trả `/skin.json` (đổi bảng màu + lớp nền `.skinbg`
+  + luật phủ), nên thêm khung mới hoặc sửa `theme-light.css` không phải dựng lại; nhưng **phải chụp xem cả hai bộ** (kể cả màn về đích).
+  Class của lớp nền có tiền tố `sb-` (game đã có `.lb`, `.cone`…). Màn chờ / vinh danh / màn kết trong suốt khi có bộ giao diện, màn chơi nằm dưới được giấu đi.
+- Trang so sánh hai bộ trên mọi game: `node design/src/man_cho/chup.js` (+ `--fire`) rồi `node design/src/man_cho_2.js` → `design/out/man-cho-2.html`.
+
 ## Demo gia sư (`gia-su/`)
 
 Bản thử "gia sư tự động" cho app (bài học tự chạy theo kịch bản, chỉ trỏ, highlight, bài tập xen giữa), tách hẳn khỏi game live:

@@ -431,7 +431,7 @@ html[data-theme="light"] #breakScr.urgent .count-sub { color: #d33a49; font-weig
 #stage .scr.on { animation: none; }
 #stage.fly :is(.wrap .pill, .wrap #q, .wrap .sub, .wrap .timer, .wrap .opt, .wrap .howto, .wrap .panel, .wrap .footer, .wrap .prev, #huntbox, #crossbox, .wrap .slots, .wrap .tiles,
   #teamBox, #rank, #room, #teacher, .scr.on > *, .bhero > *, #outro.on > *) {
-  animation: flyIn .8s cubic-bezier(.16, 1, .3, 1) calc(1.45s + var(--fd, 0) * 70ms) backwards; }
+  animation: flyIn .8s cubic-bezier(.16, 1, .3, 1) calc(var(--fly0, 1.45s) + var(--fd, 0) * 70ms) backwards; } /* --fly0: bộ giao diện có chuyển cảnh riêng thì đặt lại (skins/) */
 #stage.fly .bhero { animation: none; }
 /* từ trên xuống */
 #stage.fly :is(.wrap .prev, .wrap .pill, .wrap #q, .scr.on > .tag, .scr.on > h1, #outro.on > h1) { --fy: -520px; }

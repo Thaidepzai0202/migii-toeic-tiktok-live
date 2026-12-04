@@ -5,6 +5,8 @@
 #   ./go_live.sh studio --sim → như trên nhưng khán giả ảo, để canh khung trong LIVE Studio trước
 #   Kênh theo mức điểm (game của kênh nào): KENH trong .env hoặc thêm tên kênh sau lệnh, vd ./go_live.sh studio 450-650
 #     duoi450 (mặc định) · 450-650 · 650-800 · tren800 — giống npm run demo:<kênh>
+#   Giao diện của kênh: đổi trên màn điều khiển (ô "Giao diện kênh", lưu riêng cho server này), hoặc đặt trước lệnh: SKIN=bien ./go_live.sh studio
+#     (troi = Bầu trời, bien = Đại dương, không đặt = giao diện thường). Live nhiều kênh thì đừng ghi SKIN vào .env: data/live2.sh cũng đọc .env.
 #   ./go_live.sh          → phát thẳng bằng OBS (cần .env có TIKTOK_USER, TIKTOK_RTMP_URL, TIKTOK_STREAM_KEY)
 #   ./go_live.sh --sim    → mở OBS xem khung hình với khán giả ảo, KHÔNG phát
 #   ./go_live.sh stop     → hiện màn cảm ơn cuối phiên ~20s rồi dừng phát + tắt OBS + tắt server
@@ -92,7 +94,7 @@ stop_all() {
 }
 
 if [[ "${1:-}" == "stop" ]]; then stop_all "${2:-}"; exit 0; fi
-echo "Kênh: $KENH"
+echo "Kênh: $KENH · giao diện: ${SKIN:-thường}"
 
 if [[ "${1:-}" == "studio" ]]; then
   osascript -e 'tell application "OBS" to quit' >/dev/null 2>&1 || true

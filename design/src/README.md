@@ -81,3 +81,40 @@ Người dùng chọn phương án 7 (ba thẻ bài) ngày 13/11/2026. `node des
 **Đã chốt (13/11/2026):** người dùng chọn bản 2 "Thẻ sưu tầm ánh kim", tự chỉnh trên canvas Claude Design rồi cho đưa vào game.
 Màn đang chạy: `renderPodium()` trong `public/index.html`, kiểu dáng và hiệu ứng xuất hiện ở cuối `public/theme-light.css` (khối "Màn vinh danh: ba thẻ bài ánh kim").
 Khác bản vẽ: bỏ nhãn "Kết thúc <game>", chữ "Vinh danh" kim loại (Playfair Display, tải từ Google Fonts), nội dung giữ trong y 262–1590 thay vì kéo xuống 1756 như trên canvas.
+
+## 10 phương án màn chờ (`man_cho_10.js`)
+
+Người dùng xin 10 bản màn chờ trước khi vào game (`#breakScr`), nhiều hiệu ứng động, gom vào một file để chọn (04/12/2026).
+`node design/src/man_cho_10.js` ghi **một file** `design/out/man-cho-10.html` (ảnh và font nhúng sẵn): 10 khung thu nhỏ chạy hiệu ứng thật,
+bấm vào khung để xem cỡ lớn, đồng hồ mẫu tự đếm 20 → 0 rồi lặp. Thêm số bản sau lệnh (`… man_cho_10.js 3 7`) để chỉ dựng vài bản lúc sửa.
+
+- Mỗi bản một file `man_cho/vNN.js` trả về `{ name, note, css, html }`; CSS của bản nào bắt đầu bằng `#vN` để không lẫn sang bản khác.
+- `man_cho/chung.js`: ảnh, dữ liệu mẫu (game Word), các khối thông tin dùng chung (thanh tên kênh, luật, bảng vàng, thẻ tải app, số đếm).
+  Tên class của các khối này (`rk`, `nm`, `pt`, `g`, `r`, `ic`, `cd`, `ring`, `tick`…) đừng dùng lại cho hình trang trí trong từng bản.
+- Trang xem đặt trên khung: `--p` (0 → 1), `--n` (giây còn lại), class `urgent` (5 giây cuối), `go` (hết giờ), `beat` (mỗi giây); số nào đổi thì có class `chg`.
+- Chưa chốt bản nào. Chốt xong thì port vào `renderBreak()` (`public/index.html`) + `public/theme-light.css`; lúc port phải lo tên game dài
+  (mẫu chỉ có "Word") và game nhiều dòng luật hơn (Săn từ 7 dòng).
+
+## Bầu trời hay Đại dương: 2 phong cách, có cả màn chơi (`man_cho_2.js`)
+
+Từ 10 bản màn chờ, người dùng giữ lại **Bầu trời** và **Đại dương** (04/12/2026) và muốn so sánh trực tiếp, kèm màn chơi của từng game.
+Góp ý đã làm theo: Bầu trời chỉ màu xanh, bỏ mặt trời, thêm tượng Nữ thần Tự do mờ, nhỏ ở nền; Đại dương ưu tiên hiệu ứng giọt nước.
+
+```bash
+node design/src/man_cho/chup.js     # chụp DOM màn chơi thật của 13 game kênh dưới 450 → design/out/man-choi/ (cổng thử 8793, mất vài phút)
+node design/src/man_cho_2.js        # → design/out/man-cho-2.html
+```
+
+- Màn chơi không vẽ tay: `chup.js` lấy DOM thật lúc đang hỏi, `man_cho_2.js` khoác phong cách lên bằng (1) đổi bảng màu (`map`, `rgb`),
+  (2) lớp nền động `.skinbg` chèn vào đầu `#stage`, (3) vài luật CSS phủ (`css`). Mỗi phong cách một file: `man_cho/s-troi.js`, `man_cho/s-bien.js`
+  (`cho` = màn chờ vẽ mẫu, `bg` + `bgCss` = nền dùng chung cho màn chờ và màn chơi). Class của lớp nền có tiền tố `sb-` để không đụng CSS của game.
+- Ảnh của game giữ đường dẫn tương đối tới `public/` (thẻ `<base>`), nên `man-cho-2.html` phải nằm trong `design/out/` của repo, không gửi rời được.
+- `man_cho/tuong-tu-do.svg`: Wikimedia Commons "Silhouette of the Statue of Liberty in New York.svg", giấy phép CC0, đã lược còn 5 path.
+- **Đã chốt 04/12/2026: dùng cả hai, mỗi bản một kênh.** Giao diện nằm ở `skins/troi.js`, `skins/bien.js` (game thật đọc qua `skin.js`, bật bằng
+  `--skin`); `man_cho/s-troi.js`, `s-bien.js` chỉ còn thêm màn chờ vẽ mẫu (`cho`) cho trang so sánh. Màn chờ, vinh danh, màn kết của game thật
+  cũng đã có trong `skins/` (phần `MÀN CHỜ, VINH DANH, MÀN KẾT`).
+- **Màn về đích** (`#stage.fire`, người dùng gợi ý 04/12/2026): `node design/src/man_cho/chup.js --fire` chụp màn đỏ thật của 13 game
+  (lượt 2 câu rồi bấm `next` tới câu cuối; Thêm bớt 1 chữ cần lượt 4 câu) → `<id>-fire.json`, hiện ở phần "Màn về đích" của trang (`#ve-dich`).
+  Bầu trời → giông bão: lớp `.sb-f` (mưa, gió, chớp, sét) + lớp phủ trước `.skinfg`, bảng màu lửa của game đổi sang xanh điện bằng `fireRgb`
+  (chỉ áp lên các luật có `.fire`, `#embers`, `#boost`; vàng giữ làm màu sét). Đại dương → dung nham: giữ giao diện lửa sẵn có của game,
+  nền thành đáy biển nứt dung nham (hồ dung nham, núi lửa ngầm, giọt nước hoá giọt dung nham).

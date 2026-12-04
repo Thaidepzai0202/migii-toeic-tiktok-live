@@ -191,6 +191,20 @@ Mở `http://localhost:8788/` (màn live) và `http://localhost:8788/control` (m
 - Gõ bình luận / lệnh bằng curl nhớ thêm tên game vào đường dẫn: `curl -s -X POST localhost:8789/speedread/chat -d '{"name":"An","text":"B"}'`.
 - Mỗi tiến trình ghi điểm và từ đã hỏi riêng (`--tag`), log ở thư mục tạm `migii-gateway/<tên>.log`. Cổng con 18800 trở lên, dừng cổng chung thì các game con tắt theo.
 
+## Giao diện theo kênh
+
+Hai bộ giao diện, mỗi bộ dùng cho một kênh: `troi` (Bầu trời, màn về đích là giông bão) và `bien` (Đại dương, màn về đích là dung nham).
+
+**Đổi trên màn điều khiển** (`http://localhost:<cổng>/control`, ô "🎨 Giao diện kênh"): có hiệu lực ngay trên màn live, không phải bật lại gì.
+Mỗi kênh chạy một server riêng (cổng riêng) nên mỗi kênh chọn một giao diện; lựa chọn được lưu cho từng server, server tự bật lại vẫn giữ.
+
+```bash
+npm run demo -- --skin bien           # chạy thử với bộ Đại dương ngay từ đầu
+SKIN=troi ./go_live.sh studio         # lên live với bộ Bầu trời ngay từ đầu
+```
+
+Không chọn thì game giữ giao diện thường. Chỉ xem thử một bộ (không đổi kênh): mở `http://localhost:8788/?skin=troi`. Mã nằm ở `skin.js` và `skins/`.
+
 ## Lên live
 
 Giống bản gốc, chỉ đổi cổng và tên profile OBS (`MigiiToeicLive`):

@@ -37,3 +37,5 @@ data/video/
 data/thu-giong/
 # Font SVN-Avo cho video gia sư: bản quyền chưa xác nhận, repo public nên không đưa lên (chép tay khi cần)
 public/fonts/SVN-Avo*.ttf
+# giao diện chọn trên màn điều khiển, mỗi server một file (server.js setSkin)
+data/giao-dien-*.json

@@ -30,6 +30,31 @@ const TIKTOK_USER = arg('user', null);
 const SIM = !!arg('sim', false);
 const AUTOSTART = !!arg('autostart', false); // tự bắt đầu lượt đầu sau giờ nghỉ (bản thử nhiều game, không có người bấm); mặc định đứng chờ người dẫn bấm Bắt đầu
 const TAG = String(arg('tag', '')).replace(/[^a-z0-9_-]/gi, ''); // chạy nhiều tiến trình thử cùng lúc (gateway.js): mỗi tiến trình ghi file điểm / từ đã hỏi riêng
+// Bộ giao diện của kênh (skin.js): troi = Bầu trời, bien = Đại dương; bỏ trống = giao diện thường. Người dùng chốt 04/12/2026 mỗi bản một kênh,
+// live nhiều kênh cùng lúc mỗi kênh một giao diện. Bật bằng --skin (hoặc SKIN); đổi được lúc đang chạy trên màn điều khiển (setSkin, có hiệu lực ngay).
+// Lựa chọn trên màn điều khiển lưu ở data/giao-dien-<cổng>[-<tag>].json, mỗi server một file: server tự bật lại giữa buổi live vẫn giữ giao diện đó.
+// Bật lại với --skin / SKIN KHÁC lúc lưu thì theo cờ mới (người chạy đã đổi ý).
+const skin = require('./skin');
+const SKIN_ARG = String(arg('skin', process.env.SKIN || ''));
+let SKIN = SKIN_ARG;
+// Màn chuyển "VỀ ĐÍCH" của bộ giao diện dài gấp đôi chuyển cảnh thường (người dùng chốt 04/12/2026, ~6,5 giây, skins/*.js `fin.total`) → câu / bảng / ván
+// về đích cho đồng hồ đứng ít nhất chừng đó (base = số giây đứng sẵn của khung đó, dùng khi không có bộ giao diện), để màn chuyển không ăn vào giờ chơi.
+const finWait = (base) => Math.max(base, Math.ceil((skin.SKINS[SKIN]?.fin?.total || 0) / 1000));
+if (SKIN && !skin.has(SKIN)) { console.error(`--skin không hợp lệ: "${SKIN}" (chọn ${Object.keys(skin.SKINS).join(' · ')})`); process.exit(1); }
+const SKIN_FILE = path.join(__dirname, 'data', `giao-dien-${PORT}${TAG ? '-' + TAG : ''}.json`);
+try {
+  const saved = JSON.parse(fs.readFileSync(SKIN_FILE, 'utf8'));
+  if (saved.arg === SKIN_ARG && (saved.skin === '' || skin.has(saved.skin))) SKIN = saved.skin;
+} catch {}
+const skinName = (id) => skin.SKINS[id]?.name || 'Thường';
+function setSkin(id) {
+  id = String(id || '');
+  if (id && !skin.has(id)) return false;
+  SKIN = id;
+  try { fs.mkdirSync(path.dirname(SKIN_FILE), { recursive: true }); fs.writeFileSync(SKIN_FILE, JSON.stringify({ skin: id, arg: SKIN_ARG, at: new Date().toISOString() })); } catch {}
+  console.log(`🎨 Giao diện: ${skinName(id)}`);
+  return true;
+}
 // Mở màn điều khiển từ điện thoại cùng Wi-Fi cần khoá; không đặt trong .env thì tự sinh mỗi lần chạy.
 // --mute: chạy thử im lặng tuyệt đối (trang live không phát giọng/nhạc/hiệu ứng) — dùng khi đang có phiên live thật trên máy
 const MUTE = !!arg('mute', false);
@@ -758,7 +783,7 @@ function startChainMatch() {
   // quà "đổi từ" tặng lúc ván trước đang công bố: người tặng giữ luôn từ mở ván này
   const pend = game.chain.swapNext;
   if (pend) { game.chain.swapNext = null; round.holder = chainHolder(pend); round.chain[0] = { w: start, by: pend.name, sys: true }; }
-  chainClock(final ? CHAIN_FINAL_GRACE : 0);
+  chainClock(final ? finWait(CHAIN_FINAL_GRACE) : 0);
   push();
   sim?.onChain?.(round, chainHelpers());
   botsChain(round);
@@ -1099,10 +1124,11 @@ function outroState() {
 
 // Trạng thái gửi màn livestream — KHÔNG bao giờ chứa đáp án khi đang hỏi.
 function publicState() {
-  if (outro) return outroState();
-  if (!phase) return { type: 'state', phase: 'idle' };
+  if (outro) return { ...outroState(), skin: SKIN };
+  if (!phase) return { type: 'state', phase: 'idle', skin: SKIN };
   const s = {
     type: 'state',
+    skin: SKIN, // bộ giao diện đang chọn (màn live tự thay khi giá trị này đổi)
     ui: uiVer(),
     phase,
     paused: !!pausedAt,
@@ -1345,6 +1371,7 @@ function publicState() {
 function controlState() {
   return {
     type: 'control',
+    skin: SKIN, skins: [{ id: '', name: skinName('') }, ...Object.keys(skin.SKINS).map((id) => ({ id, name: skinName(id) }))],
     phase: outro ? 'outro' : phase,
     paused: !!pausedAt,
     startedAt: timer.startedAt,
@@ -1421,9 +1448,9 @@ function markFinish() {
   round.mult = FINISH_MULT;
   if (!game.finShown) {
     game.finShown = true;
-    round.finGrace = FINISH_GRACE; // màn live: chưa tới startedAt thì đồng hồ đứng ở mức đầy
-    timer.startedAt += FINISH_GRACE * 1000;
-    if (timer.endsAt != null) timer.endsAt += FINISH_GRACE * 1000;
+    round.finGrace = finWait(FINISH_GRACE); // màn live: chưa tới startedAt thì đồng hồ đứng ở mức đầy
+    timer.startedAt += round.finGrace * 1000;
+    if (timer.endsAt != null) timer.endsAt += round.finGrace * 1000;
   }
 }
 const finUnit = (seg) => ({ hunt: 'Lượt', haitu: 'Bảng', crossword: 'Hàng' })[seg] || 'Câu';
@@ -1540,7 +1567,7 @@ function startWordQuestion() {
     options, answerIdx: options.indexOf(cap(q.a)), votes: [0, 0, 0, 0], rev: q.t === 'm2w', listen: false, wq: { t: q.t }, secret: cap(q.a),
     final: game.total > 1 && game.qNo >= game.total }; // câu cuối của lượt = chặng về đích
   setPhase('question', CFG.roundSec);
-  if (round.final) { timer.startedAt += RACE_FINAL_GRACE * 1000; timer.endsAt += RACE_FINAL_GRACE * 1000; } // đồng hồ đứng trong lúc chạy màn chuyển "VỀ ĐÍCH"
+  if (round.final) { timer.startedAt += finWait(RACE_FINAL_GRACE) * 1000; timer.endsAt += finWait(RACE_FINAL_GRACE) * 1000; } // đồng hồ đứng trong lúc chạy màn chuyển "VỀ ĐÍCH"
   push();
   sim?.onQuestion(round);
   botsAsk(round);
@@ -1846,12 +1873,12 @@ function startBrickyQuestion() {
   for (let i = 0; i < 20 && valid.has(tiles.join('')); i++) tiles = shuffle([...p.letters]);
   round = { word: { w: p.letters, m: `từ trên bảng: ${p.board.map((x) => x.w).join(', ')}`, r: '', pos: '' }, sec, winners: [], realWinners: 0, answered: new Set(), feed: [], lastHint: 0,
     mode: 'bricky', demo: p.board.map((x) => x.w).join(' '),
-    final, mult: final ? BRICKY_FINAL_MULT : 1, grace: final ? BRICKY_FINAL_GRACE : 0,
+    final, mult: final ? BRICKY_FINAL_MULT : 1, grace: final ? finWait(BRICKY_FINAL_GRACE) : 0,
     bk: { p, tiles, board: p.board.map((x) => ({ ...x, by: null })), valid, mine: new Map(), found: new Set(), extra: [], x2: new Map(), done: null } };
   setPhase('question', sec);
   if (final) { // màn live: chưa tới startedAt thì đồng hồ đứng ở mức đầy (như ván tăng tốc của Thế chữ)
-    timer.startedAt += BRICKY_FINAL_GRACE * 1000;
-    timer.endsAt += BRICKY_FINAL_GRACE * 1000;
+    timer.startedAt += round.grace * 1000;
+    timer.endsAt += round.grace * 1000;
   }
   push();
   sim?.onQuestion(round);
@@ -1932,7 +1959,7 @@ function startOneLetterQuestion(replace = false) {
     questionsTotal++;
   }
   const redN = oneRedN(), redNo = game.qNo - (game.total - redN), red = redN > 0 && redNo >= 1;
-  const q = pickOneLetter(red), sec = SEGMENTS.oneletter.sec, grace = red && redNo === 1 && !replace ? ONE_RED_GRACE : 0;
+  const q = pickOneLetter(red), sec = SEGMENTS.oneletter.sec, grace = red && redNo === 1 && !replace ? finWait(ONE_RED_GRACE) : 0;
   // BỚT: cặp 2 chữ khoanh làm gợi ý = chữ thừa + chữ bên cạnh (chữ đôi thì đúng cặp đó)
   const i = q.i, pair = q.k !== 'cut' ? null : q.s[i - 1] === q.s[i] ? [i - 1, i] : q.s[i + 1] === q.s[i] || i === 0 ? [i, i + 1] : i === q.s.length - 1 || Math.random() < 0.5 ? [i - 1, i] : [i, i + 1];
   round = { word: { w: q.w, m: q.m, r: '', pos: q.pos || '' }, sec, winners: [], realWinners: 0, answered: new Set(), feed: [], lastHint: 0, mode: 'oneletter', demo: q.w,
@@ -2505,6 +2532,8 @@ function command(m) {
     return startBreak(true);
   } else if (c === 'reloadStage') {
     return broadcast({ type: 'reload' }); // màn live tải lại trang (sau khi sửa giao diện) — không cần đụng cửa sổ game
+  } else if (c === 'skin') {
+    if (!setSkin(m.skin)) return; // màn live thấy state.skin đổi thì tự thay bộ giao diện, không tải lại trang
   } else if (c === 'chat') {
     onChat({ uid: `test:${m.name}`, name: m.name || 'Bạn', avatar: '' }, m.text);
     return;
@@ -2546,6 +2575,11 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/stats' || url.pathname === '/stats.csv') {
     if (!allowed(req, url.searchParams.get('key'))) return res.writeHead(403).end('forbidden');
     return stats.handle(req, res, url, Object.fromEntries(Object.entries(SEGMENTS).map(([id, s]) => [id, `${s.icon} ${s.name}`])));
+  }
+  if (url.pathname === '/skin.json') { // màn live hỏi lúc tải trang; ?skin=<id> để xem thử bộ khác mà không bật lại server
+    const want = url.searchParams.get('skin');
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(skin.build(want != null ? want : SKIN)));
   }
   if (url.pathname === '/api/tts') return tts.handle(req, res, url);
   if (url.pathname === '/api/say') return enAudio.handle(req, res, url);
