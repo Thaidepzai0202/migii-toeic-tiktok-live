@@ -33,6 +33,14 @@ Live là phát công khai, nên mọi chữ trên màn và lời đọc theo lu�
 - **Ô Câu trả lời** (mọi khung): chữ bình luận hiện lên màn đi qua `dict.che` — từ / cụm cấm tiếng Anh (`AN`, tục, thô) và tiếng Việt (`VN_TU`, `VN_TAT`,
   `VN_CUM` trong `dict.js`, kể cả viết rời "đ.m", "v c l") thành `*****`; chấm điểm vẫn dùng chữ gốc. Người dùng chốt 04/12/2026. Tiếng Việt so nguyên dấu
   để không che nhầm (cho ≠ chó, các ≠ cặc); gặp từ chửi mới trong nhật ký bình luận thì thêm vào các danh sách đó.
+- Khung Thế chữ (`chain`): từ mà `dict.che` che được (kill, dead, hate…) không vào bộ từ (`chainSet`: hệ thống, bot, từ bắt đầu không dùng) và người
+  xem gõ cũng không được nhận ("từ không dùng được"); dòng thử trên màn (`log`) và ô Câu trả lời hiện `*****`. Sửa 07/12/2026 sau khi thấy Thế chữ từng
+  nhận "kill" (04/12) và "dead" (07/12) lên to giữa màn. Khác Bricky / Săn từ: từ cấm không tính điểm ngầm vì từ được nhận phải hiện lên màn.
+- **Danh sách cấm dự đoán `data/tu-cam.json`** (người dùng yêu cầu 07/12/2026 sau khi live bị giới hạn vì tên người xem): cụm / mẫu / từ dễ bị TikTok bắt
+  (xúc phạm, kỳ thị vùng miền dân tộc, bạo lực tự hại, tình dục, chất cấm cờ bạc, cực đoan). `dict.che` đọc file này, nên mọi chữ lên màn (tên người xem,
+  bình luận, Thế chữ, Start or End, lời và câu hỏi của Ninja AI) đều qua nó; `tu_en` còn thành từ ẩn ở Bricky / Săn từ. Chữ kiểu (𝐀𝐁, 匚卂, Kirin) quy về
+  chữ Latin trước khi so. Sửa file là có hiệu lực sau vài giây, không cần bật lại server. Cụm không dấu chỉ thêm khi không trùng câu thường (đã bỏ
+  "cho ma", "treo co", "tu sat"…). Thêm luật xong thì chạy lại trên nhật ký `data/binh-luan/` để chắc không che nhầm tên / bình luận thường.
 - Khung Hái từ (`haitu`, lúc đầu tên Fruity): hình phải là **ảnh thật hoặc ảnh vẽ dễ nhận, không dùng emoji** (người dùng chốt 19/11/2026).
   Ảnh sinh bằng AI qua cổng llm.eup.ai (`build_hai_tu_anh.js`, 9 vật/lần gọi): báo người dùng số lần gọi × giá và chờ đồng ý trước khi chạy
   kèm `--dong-y` (luật chi phí của PM). Nếu dùng ảnh chụp thì chỉ phạm vi công cộng / CC0; nguồn từng ảnh ghi vào `data/hai-tu-anh.json`. Bộ từ soạn tay theo

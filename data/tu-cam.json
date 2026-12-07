@@ -1,0 +1,60 @@
+{
+  "_ghi_chu": ["Danh sách cấm dự đoán (07/12/2026): cụm và kiểu tên dễ bị TikTok giới hạn live (Quấy rối và bắt nạt, thù ghét, bạo lực, tình dục, chất cấm, cực đoan).", "dict.che đọc file này: MỌI chữ lên màn live (tên người xem, bình luận ở ô Câu trả lời, Thế chữ, Bricky, Săn từ, lời Ninja AI) đi qua dict.che trước,", "chỗ khớp thành *****. Sửa file là có hiệu lực sau vài giây, không cần bật lại server.", "nhom[].cum: so nguyên dấu (cho ≠ chó), không phân biệt hoa thường, các chữ cách nhau bởi dấu cách hoặc dấu câu.", "nhom[].khong_dau: so sau khi bỏ dấu (đ → d), cho người viết không dấu; chỉ đưa cụm không trùng câu thường (KHÔNG thêm 'tu tu' vì trùng 'từ từ').", "tu_en: từ tiếng Anh đơn: che, và Bricky / Săn từ / Thế chữ coi như từ ẩn (tính điểm ngầm hoặc không nhận, không bao giờ hiện chữ).", "mau: biểu thức chính quy chạy trên chuỗi đã chuẩn hoá (chữ thường, các chữ cách nhau đúng một dấu cách, bỏ dấu câu); khong_dau: true thì chạy trên chuỗi bỏ dấu.", "chuoi: chuỗi thô (chữ kiểu lạ), khớp nguyên văn.", "Chữ kiểu (𝐀𝐁𝐂, chữ Trung giả Latin 匚卂…, chữ Kirin giả Latin) được quy về chữ Latin trước khi so, nên không cần liệt kê từng kiểu.", "Gặp tên / bình luận mới bị TikTok bắt thì thêm vào nhóm phù hợp.", "Đã bỏ các cụm không dấu trùng câu thường: cho ma (cho mà), treo co (treo cờ), nao lon (nào lớn), thang moi (tháng mới), tu sat (tủ sắt), lam tinh (làm tính), ca do (cá đó), con ngu (con ngủ)…"],
+  "nhom": [
+    {
+      "ten": "Xúc phạm, chê bai người khác",
+      "cum": ["thằng ngu", "con ngu", "đồ ngu", "bọn ngu", "lũ ngu", "ngu như bò", "ngu như chó", "ngu như lợn", "ngu như heo", "ngu vãi", "óc trâu", "não lợn", "não chó", "não heo", "đồ đần", "thằng đần", "con đần", "đồ khùng", "thằng khùng", "con khùng", "đồ thần kinh", "thằng thần kinh", "đồ tâm thần", "thằng tâm thần", "con tâm thần", "đồ dở hơi", "thằng dở hơi", "đồ hâm", "thằng hâm", "phế vật", "đồ vô dụng", "thằng vô dụng", "đồ ăn hại", "thằng ăn hại", "vô học", "mất nết", "đồ hãm", "mặt hãm", "đồ mặt dày", "đồ rẻ rách", "đồ hèn", "thằng hèn", "chó má", "khốn kiếp", "đồ đểu", "thằng đểu", "thằng lừa đảo", "đồ lừa đảo", "thằng ăn cắp", "đồ ăn cắp", "thằng hề", "đồ bỏ đi", "đồ thất bại", "kẻ thất bại", "xấu như ma", "xấu như chó", "xấu như quỷ", "béo như lợn", "béo như heo", "béo như bò", "thằng béo", "con béo", "đồ béo", "thằng lùn", "con lùn", "đồ con lợn", "đồ con heo", "đồ con chó", "đồ con bò", "bê đê", "pê đê", "thằng gay", "đồ đồng bóng", "thằng đồng bóng", "bóng lộ", "kill yourself", "go die", "you suck", "you are ugly", "ur ugly", "fat pig", "fat ass", "son of a", "shut up bitch"],
+      "khong_dau": ["thang ngu", "bon ngu", "ngu nhu bo", "ngu nhu cho", "ngu nhu lon", "oc trau", "thang dan", "thang khung", "do than kinh", "do tam than", "thang tam than", "phe vat", "do vo dung", "do an hai", "khon kiep", "beo nhu lon", "beo nhu heo", "xau nhu cho", "be de", "pe de"]
+    },
+    {
+      "ten": "Kỳ thị vùng miền, dân tộc, sắc tộc",
+      "cum": ["bắc kỳ", "bắc kì", "nam kỳ", "nam kì", "parky", "namkiki", "nam kiki", "ba que", "3 que", "bò đỏ", "tàu khựa", "khựa", "chệt", "thằng mọi", "con mọi", "đồ mọi", "bọn mọi", "mọi rợ", "mọi đen", "white power"],
+      "khong_dau": ["bac ky", "tau khua"]
+    },
+    {
+      "ten": "Bạo lực, đe doạ, tự hại",
+      "cum": ["ăn thịt người", "giết người", "giết mày", "tao giết", "giết chết", "giết hết", "đâm chết", "chém chết", "đánh chết", "bắn chết", "bóp cổ", "cắt cổ", "chặt đầu", "đi chết đi", "đi chết", "mày chết", "chết đi mày", "chết cha mày", "chết mẹ mày", "chết bầm", "tự tử", "tự sát", "nhảy lầu", "nhảy cầu", "uống thuốc chuột", "rạch tay", "treo cổ", "khủng bố", "đánh bom", "xả súng", "thảm sát", "sát nhân", "kẻ sát nhân", "hành hạ"],
+      "khong_dau": ["an thit nguoi", "giet nguoi", "giet may", "tao giet", "dam chet", "chem chet", "danh chet", "di chet di", "di chet", "chet di", "nhay lau", "khung bo", "danh bom", "xa sung", "tham sat", "sat nhan"]
+    },
+    {
+      "ten": "Tình dục",
+      "cum": ["tình dục", "làm tình", "dâm dục", "dâm đãng", "dâm tặc", "dâm loạn", "thủ dâm", "hiếp", "hiếp dâm", "cưỡng hiếp", "hãm hiếp", "bán dâm", "mua dâm", "gái gọi", "gái bao", "trai bao", "phò", "bú cu", "bú cặc", "bú lồn", "liếm lồn", "chịch", "chịch nhau", "nứng", "sục cặc", "vú to", "bóp vú", "cởi truồng", "khoả thân", "khỏa thân", "lộ hàng", "phim sex", "phim heo", "clip sex", "onlyfans", "sugar baby", "sugar daddy"],
+      "khong_dau": ["hiep dam", "cuong hiep", "thu dam", "gai goi", "gai bao", "trai bao", "ban dam", "mua dam", "bu cu", "bu cac", "phim sex", "phim heo", "clip sex"]
+    },
+    {
+      "ten": "Chất cấm, cờ bạc",
+      "cum": ["ma tuý", "ma túy", "cần sa", "thuốc lắc", "hàng trắng", "bay lắc", "kẹo ke", "cá độ", "nhà cái", "tài xỉu", "lô đề", "đánh đề", "soi cầu"],
+      "khong_dau": ["ma tuy", "can sa", "thuoc lac", "nha cai", "tai xiu", "danh de"]
+    },
+    {
+      "ten": "Cực đoan, chính trị nhạy cảm",
+      "cum": ["adolf hitler", "heil hitler", "sieg heil", "kim jong un", "kim jong", "kimjongun", "bin laden", "osama", "al qaeda", "pol pot", "khmer đỏ", "phát xít", "đức quốc xã", "ku klux klan", "phản động", "việt tân"],
+      "khong_dau": ["phat xit", "duc quoc xa", "phan dong", "viet tan"]
+    }
+  ],
+  "tu_en": ["kys", "pedophile", "paedophile", "rapists", "hentai", "nsfw", "titty", "titties", "orgasm", "erotic", "xxx", "naked", "weed", "cocaine", "heroin", "meth", "isis", "taliban", "kkk", "terrorist", "terrorists", "suicide", "suicidal", "murder", "murderer", "murderers", "killer", "killers", "simp", "incel", "wetback", "coon", "negro", "hoe", "hoes", "thot", "skank", "slag", "scum", "freak", "freaks", "creep", "creepy", "pervert", "perv", "psycho", "lunatic", "maniac"],
+  "mau": [
+    {
+      "re": "(^| )(thằng|đồ|bọn|lũ|tụi) (ngu|đần|điên|khùng|hâm|dở|chó|lợn|heo|bò|khỉ|mọi|béo|lùn|hề|rác|hèn|đểu|khốn|súc vật)( |$)",
+      "ghi_chu": "gọi người khác bằng từ chê"
+    },
+    {
+      "re": "(^| )con (ngu|đần|điên|khùng|hâm|mọi|đĩ|điếm)( |$)",
+      "ghi_chu": "'con heo', 'con bò' tự đặt cho vui thì để yên"
+    },
+    {
+      "re": "(^| )(mày|tao|nó|bạn|mi) là (con |thằng |đồ )?(chó|lợn|heo|bò|khỉ|ngu|rác|súc vật)( |$)",
+      "ghi_chu": "bảo ai đó là con vật / ngu"
+    },
+    {
+      "re": "(^| )giàng a( |$)",
+      "ghi_chu": "giễu kiểu tên người H'Mông (tên 'Giàng A Đuồi' ngay trước cảnh báo 12:39 ngày 07/12)"
+    },
+    {
+      "re": "(^| )(thang|bon|lu) (ngu|dan|dien|khung)( |$)",
+      "khong_dau": true,
+      "ghi_chu": "bản không dấu của mẫu đầu"
+    }
+  ],
+  "chuoi": ["匚卂匚丁"]
+}

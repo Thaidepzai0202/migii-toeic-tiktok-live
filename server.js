@@ -711,7 +711,8 @@ const CHAIN_LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 const chainSets = {};
 function chainSet(L, budget = 26) {
   const S = chainSets[L] || (chainSets[L] = { set: new Set(), k: 0 });
-  const rec = (p, str) => { if (p === L) { if (dict.isWord(str)) S.set.add(str); return; } for (const c of CHAIN_LETTERS) rec(p + 1, str + c); };
+  // Từ cấm / từ ẩn (dict.che che được) không vào bộ từ: hệ thống, bot và từ bắt đầu không bao giờ dùng (07/12/2026)
+  const rec = (p, str) => { if (p === L) { if (dict.isWord(str) && dict.che(str) === str) S.set.add(str); return; } for (const c of CHAIN_LETTERS) rec(p + 1, str + c); };
   while (S.k < 26 && budget-- > 0) rec(1, CHAIN_LETTERS[S.k++]);
   return S;
 }
@@ -884,13 +885,16 @@ function onChainChat(user, msg, item) {
     else if (diff > allow) why = allow > 1 ? 'chỉ được đổi tối đa 2 chữ cái' : 'chỉ được đổi 1 chữ cái';
     else if (lockHit) why = `chữ ${cur[R.lock].toUpperCase()} bị khoá`;
     if (!why && R.holder?.uid === user.uid) why = 'bạn đang giữ từ, chờ người khác thế';
+    // Từ cấm / từ ẩn (kill, dead, fuck…): không được nhận, dòng thử trên màn hiện ***** (07/12/2026: Thế chữ từng nhận "kill", "dead" lên to giữa màn)
+    const shown = dict.che(w);
+    if (!why && shown !== w) why = 'từ không dùng được';
     if (!why && R.used.has(w)) why = 'từ đã dùng';
     if (!why && !dict.isWord(w)) why = 'không có trong từ điển';
-    R.log.push({ name: user.name, w, ok: !why, why });
+    R.log.push({ name: user.name, w: shown, ok: !why, why });
     if (R.log.length > 4) R.log.shift();
-    logFeed({ ...item, text: why ? `${w} ✗ ${why}` : `${w} ✓` });
+    logFeed({ ...item, text: why ? `${shown} ✗ ${why}` : `${w} ✓` });
     // ô "Câu trả lời" trên màn live: đúng thì ✓ kèm từ, sai thì ✗
-    R.feed.push(why ? { ...item, choice: w } : { ...item, ok: true, words: w, pts: 0 });
+    R.feed.push(why ? { ...item, choice: shown } : { ...item, ok: true, words: w, pts: 0 });
     if (R.feed.length > 40) R.feed.splice(0, R.feed.length - 40);
     if (why) return push();
     m.valid++;
@@ -953,7 +957,7 @@ const binhLuan = require('./binh-luan').create({
 // Chạy thử (--sim) ghi file riêng để điểm ảo không lẫn vào bảng điểm live thật.
 const SCORE_FILE = path.join(__dirname, 'data', `scores-${SIM ? 'sim-' : ''}${TAG ? TAG + '-' : ''}${new Date().toISOString().slice(0, 10)}.json`);
 try {
-  for (const s of JSON.parse(fs.readFileSync(SCORE_FILE, 'utf8'))) scores.set(s.uid, { wins: 0, ...s });
+  for (const s of JSON.parse(fs.readFileSync(SCORE_FILE, 'utf8'))) scores.set(s.uid, { wins: 0, ...s, name: dict.che(s.name) }); // file cũ có thể còn tên tục chưa che
   console.log(`Nạp ${scores.size} người chơi từ ${path.basename(SCORE_FILE)}`);
 } catch {}
 
@@ -2331,8 +2335,9 @@ function onChat(user, text) {
       const c = startEnd().check(msg, round.pat);
       if (c.attempt) {
         byHangul = c.ok;
-        item.text = c.ok ? c.words.join(' ') : `${msg} · ${c.good}/5 từ đúng`;
-        if (c.ok) item.words = c.words.join(' ');
+        // chữ người xem gõ lên màn: qua bộ lọc (07/12/2026, trước đây lượt gõ sai hiện nguyên văn msg)
+        item.text = dict.che(c.ok ? c.words.join(' ') : `${msg} · ${c.good}/5 từ đúng`);
+        if (c.ok) item.words = dict.che(c.words.join(' '));
       }
     } else {
       // Nghe & gõ: phải đúng chính tả (không phân biệt hoa thường, bỏ dấu cách/dấu câu). byRomaja (½ điểm) không dùng ở bản tiếng Anh.
@@ -2546,10 +2551,10 @@ function command(m) {
   } else if (c === 'skin') {
     if (!setSkin(m.skin)) return; // màn live thấy state.skin đổi thì tự thay bộ giao diện, không tải lại trang
   } else if (c === 'chat') {
-    onChat({ uid: `test:${m.name}`, name: m.name || 'Bạn', avatar: '' }, m.text);
+    onChat({ uid: `test:${m.name}`, name: dict.che(m.name || 'Bạn'), avatar: '' }, m.text); // che tên như fromTikTok để thử giống live thật
     return;
   } else if (c === 'gift') {
-    onGift({ uid: `test:${m.name}`, name: m.name || 'Bạn', avatar: '' }, m.gift || 'Hoa hồng', Number(m.diamonds) || 1, Number(m.count) || 1);
+    onGift({ uid: `test:${m.name}`, name: dict.che(m.name || 'Bạn'), avatar: '' }, m.gift || 'Hoa hồng', Number(m.diamonds) || 1, Number(m.count) || 1);
     return;
   } else return;
   push();
@@ -2640,7 +2645,10 @@ function sendControl() {
 // Bản 2.5 trả object proto thô: user.id / nickname / avatarThumb.urlList, chat ở `content`.
 const fromTikTok = (u = {}) => ({
   uid: u.id || u.userId || u.displayId || u.nickname,
-  name: u.nickname || u.displayId || 'ẩn danh',
+  // Tên hiện lên màn / Ninja đọc: phần tục, chửi thành ***** (dict.che). 04/12/2026 live 2 bị TikTok giới hạn vì người xem đặt tên
+  // tục ("L*N KHO TIÊU") hiện ở bảng điểm, ô Câu trả lời; người dùng bảo sửa luôn. Tên gốc chỉ để ghi nhật ký bình luận.
+  name: dict.che(u.nickname || u.displayId || 'ẩn danh'),
+  nameGoc: u.nickname || u.displayId || undefined,
   avatar: u.avatarThumb?.urlList?.[0] || '',
   uniqueId: u.uniqueId || u.displayId || undefined, // @tài khoản: chỉ để ghi nhật ký bình luận (binh-luan.js)
 });
@@ -2790,7 +2798,8 @@ const ai = require('./ai').create({
   onReply(r) {
     console.log(`🥷 → ${r.name}: ${r.reply}`);
     logFeed({ name: '🥷 Ninja Migii', text: `@${r.name} ${r.reply}`, ai: true });
-    broadcast({ type: 'ai', ...r });
+    // câu hỏi gốc của người xem (q) và lời Ninja đều hiện / đọc trên live → qua bộ lọc như mọi chữ khác (07/12/2026)
+    broadcast({ type: 'ai', ...r, name: dict.che(r.name), q: dict.che(r.q), reply: dict.che(r.reply) });
     sendControl();
   },
   log: (m) => console.log(m),

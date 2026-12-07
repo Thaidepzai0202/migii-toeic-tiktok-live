@@ -82,7 +82,7 @@ function create({ sim, tag = '', ctx = () => ({}), off = false }) {
     try {
       c = ctx() || {};
     } catch {}
-    buf.push(JSON.stringify({ t, u: hash(String(uid)), ...(user.uniqueId && { id: String(user.uniqueId) }), n: String(user.name ?? ''), x: String(text).slice(0, MAX_LEN), ...c }));
+    buf.push(JSON.stringify({ t, u: hash(String(uid)), ...(user.uniqueId && { id: String(user.uniqueId) }), n: String(user.nameGoc ?? user.name ?? ''), x: String(text).slice(0, MAX_LEN), ...c }));
     if (buf.length >= 500) flush();
   }
   setInterval(flush, 1000).unref();

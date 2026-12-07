@@ -68,28 +68,75 @@ exports.BO = BO;
 exports.THO = THO;
 exports.isOffensive = (w) => OFFENSIVE.has(w);
 exports.BAD_IN_GRID = BAD_IN_GRID; // từ không được mọc ra trên bảng chữ Săn từ (san-tu.js) và trong các bộ đề dựng sẵn
-exports.isHidden = (w) => AN.has(w); // tính điểm ngầm, không hiện chữ lên màn
+exports.isHidden = (w) => AN.has(w) || cam().tu.has(w); // tính điểm ngầm, không hiện chữ lên màn (kể cả tu_en trong data/tu-cam.json)
 // Từ không được hiện lên màn dưới bất kỳ dạng nào: tục (OFFENSIVE), nhạy cảm nhẹ (MILD), thô (THO), ẩn (AN)
-exports.isBanned = (w) => AN.has(w) || BAD_IN_GRID.has(w) || THO.has(w);
+exports.isBanned = (w) => AN.has(w) || BAD_IN_GRID.has(w) || THO.has(w) || cam().tu.has(w);
 
 // ---- Che từ cấm trong bình luận hiện lên màn (ô Câu trả lời), người dùng chốt 04/12/2026: mỗi từ / cụm cấm thành ***** ----
 // Tiếng Việt viết có dấu: so nguyên dấu, để không che nhầm từ thường (cho ≠ chó, đi ≠ đĩ, các ≠ cặc, buổi ≠ buồi).
-const VN_TU = new Set('đm đmm đcm đcmm đcmn đkm đkmm địt đụ đéo lồn buồi cặc đĩ cứt ngu đần cút điếm đù'.split(' '));
+// 'cút' không để đứng một mình: "trứng cút" là món ăn (tên người xem "Bánh Tráng Trứng Cút" bị che nhầm 04/12) → chỉ che cụm "cút đi"…
+const VN_TU = new Set('đm đmm đcm đcmm đcmn đkm đkmm địt đụ đéo lồn buồi cặc đĩ cứt ngu đần điếm đù'.split(' '));
 // Viết tắt / không dấu chỉ dùng để chửi (so sau khi bỏ dấu, đ → d)
 const VN_TAT = new Set(('dm dmm dcm dcmm dcmn dkm dkmm cmm cmn dmn vcl vkl vcc vl vlz vloz loz lozz cc cl clm clgt dit ditme dume duma dmay dme ' +
   'occho cak kac').split(' '));
 // Cụm từ: có dấu (so nguyên dấu) và không dấu (so sau khi bỏ dấu)
 const VN_CUM = new Set(['óc chó', 'đồ chó', 'thằng chó', 'súc vật', 'súc sinh', 'khốn nạn', 'mất dạy', 'mẹ mày', 'bố mày', 'rác rưởi', 'óc lợn', 'óc heo',
   'óc bò', 'não tôm', 'đầu buồi', 'mặt lồn', 'con đĩ', 'đồ đĩ', 'đụ má', 'đụ mẹ', 'địt mẹ', 'vãi lồn', 'đù má', 'chết đi', 'chết mẹ', 'câm mồm', 'câm miệng',
-  'im mồm', 'đồ khốn', 'thằng khốn', 'đồ điên', 'thằng điên', 'con điên', 'đồ rác']);
+  'im mồm', 'đồ khốn', 'thằng khốn', 'đồ điên', 'thằng điên', 'con điên', 'đồ rác',
+  'địt con mẹ', 'đụ con mẹ', 'con mẹ mày', 'đĩ mẹ mày', 'địt mẹ mày', 'cút đi', 'cút ngay', 'cút mẹ', 'cút xéo', 'cút đê']);
 const VN_CUM_A = new Set(['oc cho', 'suc vat', 'suc sinh', 'khon nan', 'mat day', 'dit me', 'du ma', 'du me', 'vai lon', 'cam mom', 'im mom', 'dau buoi', 'mat lon']);
 // Tiếng Anh viết dính / biến thể (fucking, bullshit, dickhead…): chứa gốc tục là che
 const EN_GOC = /fuck|shit|bitch|cunt|dick|nigg|fagg|whore|slut|asshole|bastard|motherf/;
 const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
+
+// ---- Danh sách cấm dự đoán: data/tu-cam.json (07/12/2026, sau lần live bị giới hạn vì tên người xem). Sửa file là có hiệu lực
+// sau vài giây, không cần bật lại server. Cách ghi: xem _ghi_chu trong file. ----
+const CAM_FILE = path.join(__dirname, 'data', 'tu-cam.json');
+let CAM = { at: 0, m: null, tu: new Set(), cum: new Map(), cumA: new Map(), mau: [], chuoi: [] };
+const toksOf = (p) => String(p).normalize('NFC').toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+function cam() {
+  const now = Date.now();
+  if (now - CAM.at < 3000) return CAM;
+  CAM.at = now;
+  let m = null;
+  try { m = fs.statSync(CAM_FILE).mtimeMs; } catch {}
+  if (m === CAM.m) return CAM;
+  try {
+    const j = m == null ? {} : JSON.parse(fs.readFileSync(CAM_FILE, 'utf8'));
+    // cụm → Map(chữ đầu → [dãy chữ]) để so nhanh theo từng vị trí
+    const index = (list, f) => { const M = new Map(); for (const p of list) { const t = toksOf(p).map(f); if (t.length) (M.get(t[0]) || M.set(t[0], []).get(t[0])).push(t); } return M; };
+    const groups = j.nhom || [];
+    CAM = {
+      at: now, m,
+      tu: new Set((j.tu_en || []).map((w) => String(w).toLowerCase())),
+      cum: index(groups.flatMap((g) => g.cum || []), (x) => x),
+      cumA: index(groups.flatMap((g) => g.khong_dau || []), fold),
+      mau: (j.mau || []).map((x) => { try { return { re: new RegExp(x.re, 'gu'), a: !!x.khong_dau }; } catch { console.log(`⚠️ tu-cam.json: mẫu hỏng ${x.re}`); return null; } }).filter(Boolean),
+      chuoi: (j.chuoi || []).map((x) => String(x).normalize('NFC')).filter(Boolean),
+    };
+  } catch (e) {
+    CAM.m = m; // file hỏng: giữ danh sách cũ, không đọc lại tới khi file đổi
+    console.log(`⚠️ Không đọc được data/tu-cam.json: ${e.message}`);
+  }
+  return CAM;
+}
+exports.cam = cam;
+// Chữ kiểu giả chữ Latin trong tên (chữ Trung 匚卂…, Kirin а е о, Hy Lạp α ο, chữ toán 𝐀𝐁 qua NFKC) quy về chữ Latin để so.
+// Chỉ dùng để so; chữ hiện trên màn vẫn là chữ gốc (hoặc ***** nếu khớp).
+const GIA = {
+  '卂': 'a', '乃': 'b', '匚': 'c', 'ᗪ': 'd', '刀': 'd', '乇': 'e', '千': 'f', 'Ꮆ': 'g', '卄': 'h', '丨': 'i', 'ﾌ': 'j', 'Ҝ': 'k', 'ㄥ': 'l', '爪': 'm',
+  '几': 'n', 'ㄖ': 'o', '卩': 'p', 'Ɋ': 'q', '尺': 'r', '丂': 's', 'ㄒ': 't', '丁': 't', 'ㄩ': 'u', 'ᐯ': 'v', '山': 'w', '乂': 'x', 'ㄚ': 'y', '乙': 'z',
+  'а': 'a', 'в': 'b', 'с': 'c', 'е': 'e', 'һ': 'h', 'і': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'ѕ': 's', 'т': 't', 'у': 'y', 'х': 'x',
+  'α': 'a', 'β': 'b', 'ε': 'e', 'ι': 'i', 'κ': 'k', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x',
+};
+const thuong = (w) => {
+  const k = w.normalize('NFKC').toLowerCase();
+  return /^[\p{Script=Latin}\p{N}]+$/u.test(k) ? k.normalize('NFC') : [...k].map((c) => GIA[c] || c).join('').normalize('NFC');
+};
 const tokBad = (low, a) => (/^[a-z]+$/.test(low) && (exports.isBanned(low) || EN_GOC.test(low))) || VN_TU.has(low) || VN_TAT.has(a);
 exports.che = (text) => {
   const s = String(text || '').normalize('NFC').replace(/\u{1F595}[\u{1F3FB}-\u{1F3FF}]?/gu, '*****'); // 🖕
-  const T = [...s.matchAll(/[\p{L}\p{N}]+/gu)].map((m) => ({ i: m.index, j: m.index + m[0].length, n: m[0].length, low: m[0].toLowerCase(), a: fold(m[0]) }));
+  const T = [...s.matchAll(/[\p{L}\p{N}]+/gu)].map((m) => { const low = thuong(m[0]); return { i: m.index, j: m.index + m[0].length, n: m[0].length, low, a: fold(low) }; });
   const hit = T.map((x) => tokBad(x.low, x.a));
   for (let k = 0; k < T.length; k++) {
     for (const n of [3, 2]) {
@@ -97,6 +144,31 @@ exports.che = (text) => {
       if (seg.length < n) continue;
       if (VN_CUM.has(seg.map((x) => x.low).join(' ')) || VN_CUM_A.has(seg.map((x) => x.a).join(' '))) for (let q = k; q < k + n; q++) hit[q] = true;
     }
+  }
+  // data/tu-cam.json: cụm có dấu, cụm không dấu, từ tiếng Anh, mẫu, chuỗi thô
+  const C = cam();
+  for (let k = 0; k < T.length; k++) {
+    for (const [M, f] of [[C.cum, 'low'], [C.cumA, 'a']]) {
+      for (const seq of M.get(T[k][f]) || []) {
+        if (k + seq.length <= T.length && seq.every((w, q) => T[k + q][f] === w)) for (let q = k; q < k + seq.length; q++) hit[q] = true;
+      }
+    }
+  }
+  if (C.mau.length && T.length) {
+    for (const f of ['low', 'a']) {
+      let str = '';
+      const at = T.map((x) => { const p = str.length; str += (str ? ' ' : '') + x[f]; return p + (p ? 1 : 0); });
+      for (const { re, a } of C.mau) {
+        if ((f === 'a') !== a) continue;
+        for (const m of str.matchAll(re)) {
+          const b = m.index, e = m.index + m[0].length;
+          T.forEach((x, q) => { if (at[q] < e && at[q] + x[f].length > b) hit[q] = true; }); // dấu cách đầu / cuối của mẫu không tính là chạm chữ bên cạnh
+        }
+      }
+    }
+  }
+  for (const c of C.chuoi) {
+    for (let p = s.indexOf(c); p >= 0; p = s.indexOf(c, p + c.length)) T.forEach((x, q) => { if (x.i < p + c.length && x.j > p) hit[q] = true; });
   }
   // chữ rời để lách lọc: "đ.m", "v c l", "f u c k"
   for (let k = 0; k < T.length;) {
