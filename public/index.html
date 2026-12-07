@@ -1803,7 +1803,7 @@ function renderScramble(s) {
   const rev = s.phase === 'reveal', q = s.q;
   $('q').textContent = q.m.charAt(0).toUpperCase() + q.m.slice(1);
   $('q').className = 'q' + (q.m.length > 18 ? ' xlong' : q.m.length > 11 ? ' long' : '');
-  $('sub').innerHTML = rev ? `<span class="ko">${esc(q.w)}</span> <span style="color:var(--green)">/${esc(q.r || '')}/</span>` : 'Xếp các chữ cái cho đúng thứ tự 👇';
+  $('sub').innerHTML = rev ? `<span class="ko">${esc(q.w)}</span>${q.r ? ` <span style="color:var(--green)">/${esc(q.r)}/</span>` : ''}` : 'Xếp các chữ cái cho đúng thứ tự 👇';
   const t = $('tiles');
   t.className = 'tiles' + (rev ? ' rev' : '') + (q.tiles.length > 5 ? ' many' : '');
   const hint = q.hint || [];

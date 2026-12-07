@@ -980,10 +980,23 @@ const scrambleOK = (x) => /^[a-z]{4,7}$/i.test(x.w) && new Set(x.w.toLowerCase()
 const scramble3 = (x) => /^[a-z]{5,6}$/i.test(x.w) && new Set(x.w.toLowerCase()).size > 3; // ưu tiên 5–6 chữ (4 chữ dễ quá, 7 chữ dài)
 // Nghe & gõ chính tả: 1 từ đơn 3–10 chữ (cụm từ có dấu cách khó gõ cho đúng)
 const typeOK = (x) => /^[a-z]{3,10}$/i.test(x.w);
+// Ghép chữ lấy thêm từ trong bộ từ của kênh (--word-file, cùng nguồn khung Word, cùng mốc điểm) ngoài kho bài học: người dùng muốn gấp đôi số câu
+// (07/12/2026), kho bài học mức easy chỉ có 214 từ 5–6 chữ. Bộ từ không có phiên âm nên lúc công bố không hiện /…/.
+let SCR_EXTRA = null;
+function scrambleExtra() {
+  if (!SCR_EXTRA) {
+    const have = new Set(BANK.map((x) => x.w.toLowerCase()));
+    let list = [];
+    try { list = loadWordQ().list; } catch {}
+    SCR_EXTRA = list.filter((x) => x.vi?.length && !EXCLUDE.has(x.w) && !have.has(x.w.toLowerCase())).map((x) => ({ w: x.w, m: x.vi.slice(0, 2).join(', '), pos: x.pos || '' }));
+  }
+  return SCR_EXTRA;
+}
 function pickWord(pred) {
-  if (pred === scramble3 && !BANK.some((x) => !used.has(x.w) && scramble3(x))) pred = scrambleOK;
+  const SRC = pred === scramble3 || pred === scrambleOK ? [...BANK, ...scrambleExtra()] : BANK;
+  if (pred === scramble3 && !SRC.some((x) => !used.has(x.w) && scramble3(x))) pred = scrambleOK;
   if (pred) {
-    const p = BANK.filter((x) => !used.has(x.w) && pred(x));
+    const p = SRC.filter((x) => !used.has(x.w) && pred(x));
     if (p.length) {
       const w = p[Math.floor(Math.random() * p.length)];
       used.add(w.w);
@@ -2784,7 +2797,7 @@ const ai = require('./ai').create({
         ? `đang đố câu ${game.qNo}/${game.total}: nghĩa "${round.word.m}" là từ tiếng Anh nào, người xem gõ số 1–4 (đáp án BÍ MẬT, không được nói từ tiếng Anh đúng hay số đúng)`
         : `đang đố câu ${game.qNo}/${game.total} lượt ${game.no}: từ ${round.listen ? '(nghe, giấu chữ)' : `"${round.word.w}"`} nghĩa là gì, người xem gõ số 1–4 chọn trong: ${round.options.map((o, i) => `${i + 1}. ${o}`).join('; ')} (đáp án đúng là BÍ MẬT, không được nói số hay nghĩa đúng)`;
     else if (phase === 'question') summary = `đang đố câu ${game.qNo}/${game.total} lượt ${game.no}: "${round.word.m}" tiếng Anh là gì, người xem gõ từ tiếng Anh (đáp án BÍ MẬT, không được đánh vần hay gợi ý chữ cái)`;
-    else if (phase === 'reveal') summary = `vừa công bố đáp án: "${round.word.m}" = ${round.word.w} (${round.word.r})`;
+    else if (phase === 'reveal') summary = `vừa công bố đáp án: "${round.word.m}" = ${round.word.w}${round.word.r ? ` (${round.word.r})` : ''}`;
     else if (phase === 'teach') summary = `đang là LỚP HỌC: Ninja Migii đang giảng từ "${game.lesson.words[game.lesson.i].w}" = ${game.lesson.words[game.lesson.i].m} (${game.lesson.words[0].course}, ${game.lesson.words[0].lesson}), lát nữa kiểm tra trắc nghiệm`;
     else if (phase === 'podium') summary = `vừa hết lượt ${podium?.no}, đang vinh danh: ${podium?.top.map((p) => p.name).join(', ') || 'không ai'}`;
     return {

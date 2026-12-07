@@ -15,9 +15,14 @@ const MIN_COMMON = 6; // cụm chữ chỉ được dùng khi có ít nhất ng�
 // 17/11/2026: người dùng nâng lên 100 cụm (trước 62, lặp sau khoảng 2 giờ live). Cụm thêm đều có ≥ 10 từ khớp trong kho kênh dưới 450,
 // thêm nhiều cụm kết thúc hơn để hai loại gần ngang nhau (52 bắt đầu · 48 kết thúc). In danh sách: node startend.js
 const PREFIX = ['b', 'c', 'd', 'f', 'g', 'h', 'l', 'm', 'n', 'p', 'r', 's', 't', 'w', 'ca', 'co', 'de', 'ex', 'in', 'ma', 'mo', 'pa', 'pl', 'pr', 're', 'st', 'su', 'tr', 'un', 'ch', 'sh', 'th', 'pre', 'pro', 'con', 'dis', 'com', 'int',
-  'a', 'e', 'i', 'o', 'u', 'v', 'ba', 'be', 'di', 'fa', 'fi', 'me', 'po', 'se'];
+  'a', 'e', 'i', 'o', 'u', 'v', 'ba', 'be', 'di', 'fa', 'fi', 'me', 'po', 'se',
+  // 07/12/2026 người dùng muốn gấp đôi số câu: thêm 50 cụm bắt đầu + 50 cụm kết thúc, mỗi cụm ≥ 10 từ khớp trong kho kênh dưới 450 (100 → 200 cụm)
+  'en', 'ne', 'ac', 'si', 'te', 'le', 'ap', 'so', 'ad', 'sp', 'la', 'wa', 'to', 'li', 'fo', 'ar', 'pe', 'cl', 'wi', 'im', 'lo', 'sa', 'fu', 'do', 'mi',
+  'ho', 'we', 'an', 'he', 'no', 'qu', 'ha', 'da', 'al', 'sc', 'gr', 'wo', 'br', 'as', 'op', 'ev', 'ce', 'ea', 'fe', 'cr', 'ta', 'tra', 'sta', 'str', 'per'];
 const SUFFIX = ['ing', 'ed', 'er', 'ly', 'tion', 'ment', 'ness', 'able', 'ful', 'less', 'al', 'ity', 'ous', 'ive', 'ship', 'y', 'e', 't', 'n', 'r', 'd', 'l', 'k', 'st', 'nt', 'ck', 'ty',
-  'h', 'm', 'p', 'w', 'ow', 'ay', 'ar', 'or', 'on', 'le', 'se', 're', 'te', 'ce', 'ge', 've', 'ry', 'ate', 'ure', 'age', 'ent', 'nd', 'll', 'ch'];
+  'h', 'm', 'p', 'w', 'ow', 'ay', 'ar', 'or', 'on', 'le', 'se', 're', 'te', 'ce', 'ge', 've', 'ry', 'ate', 'ure', 'age', 'ent', 'nd', 'll', 'ch',
+  'nce', 'ct', 'ne', 'ss', 'it', 'rt', 'ter', 'ble', 'in', 'de', 'et', 'ine', 'ic', 'us', 'ain', 'en', 'ice', 'me', 'th', 'o', 'ial', 'el', 'her', 'ver', 'ue',
+  'ee', 'ide', 'end', 'rd', 'tor', 'ise', 'ght', 'and', 'est', 'f', 'ite', 'ort', 'ad', 'nal', 'sh', 'rm', 'ary', 'ize', 'ear', 'ke', 'an', 'all', 'ire', 'ant', 'und'];
 
 const shuffle = (a) => {
   const r = [...a];

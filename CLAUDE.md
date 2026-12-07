@@ -18,7 +18,7 @@ Live là phát công khai, nên mọi chữ trên màn và lời đọc theo lu�
   (`display: none` trong `public/theme-light.css`). Đừng tự thêm lại, kể cả khi bản Figma mới không có: người dùng đã quyết,
   dù `thuong-hieu.md` ghi câu này bắt buộc trên tài liệu quảng bá có chữ TOEIC.
 - Khung Bricky (`bricky`) tính điểm cho **mọi từ có trong từ điển** (`dict.js`), không riêng kho Migii: người dùng chốt 19/11/2026
-  ("chỉ cần là từ tiếng Anh có nghĩa, có trong từ điển"). Từ lên bảng ô (5–7 từ mỗi bảng; bảng cuối "Về đích" 6 chữ cái, 8 từ, thời gian ×1,5, điểm ×2) vẫn là từ Migii có nghĩa (`bank.json`, thiếu thì `word-300/400.json`); từ thêm hiện trên màn không kèm nghĩa.
+  ("chỉ cần là từ tiếng Anh có nghĩa, có trong từ điển"). Từ lên bảng ô (5–7 từ mỗi bảng; bảng cuối "Về đích" 6 chữ cái, 8 từ, thời gian ×1,5, điểm ×2) vẫn là từ Migii có nghĩa (`bank.json`, thiếu thì `word-300/400.json`, rồi `word-500.json`: thêm 07/12/2026 khi người dùng muốn gấp đôi số đề); từ thêm hiện trên màn không kèm nghĩa.
   Gặp từ thô hoặc chữ viết tắt lọt lên màn thì thêm vào `THO` / `BO` trong `dict.js` (dùng chung với Săn từ) rồi `npm run build:bricky`.
   Từ **ẩn** (`AN` trong `dict.js`: chê bai, chửi, bạo lực, die/hate/kill…) vẫn **tính điểm ngầm** nhưng không bao giờ hiện lên màn (ô gạch, "Từ thêm", "Còn nữa",
   ô Câu trả lời hiện ✓); đề có từ dùng hết bộ chữ là từ ẩn thì bỏ; bình luận Bricky không được điểm mà chứa từ tục/thô/ẩn thì không hiện. Người dùng chốt
@@ -49,6 +49,10 @@ Live là phát công khai, nên mọi chữ trên màn và lời đọc theo lu�
   đúng thì hiện 4 tên nước (1 tên đúng) để chọn và gõ lại, ô gợi ý không gắn A–D vì người xem phải gõ tên chứ không gõ chữ cái. Bot không được
   gõ đúng trước mốc 10 giây (`bots.js`), kẻo gợi ý không bao giờ hiện lúc vắng người. Kho `data/quoc-ky.json` soạn tay, chỉ nước thành viên
   Liên Hợp Quốc, chưa ai duyệt; sửa xong chạy `node check_quoc_ky.js`.
+- **Số câu mỗi game** (người dùng muốn gấp đôi, 07/12/2026): Word, Nghe – nghĩa, câu thường Thêm bớt 1 chữ đã dùng hết từ mốc 300–400 của kho Migii, muốn thêm
+  thì phải lấy mốc 500 (hỏi người dùng); Xếp chữ lấy thêm từ `--word-file` ngoài kho bài học (`scrambleExtra` trong `server.js`). Server đọc mỗi file data
+  **một lần lúc game đó chạy lượt đầu** rồi giữ trong bộ nhớ: muốn đổi data mà không động tới phiên live đang chạy thì chỉ ghi đè file sau khi log
+  `data/server.log` đã báo game đó nạp xong (hoặc khi live đã tắt); build script có `--out` để dựng ra chỗ khác trước.
 - Nói về điểm thì dùng "ước tính"; phần miễn phí là Part 1, 2, 5. Luật cho MC AI nằm trong prompt ở `ai.js`.
 - Lời dẫn Ninja đọc nằm ở `public/kich-ban.js` (lấy bằng `kb('mục', {…})` trong `public/index.html`); lời đọc đủ luật từng khung ở
   `SEG_INTRO`. Thêm khung mới thì thêm mục `khung.<id>` (tên, luật gọn, câu chào, câu mời). Sửa xong nghe lại bằng `npm run demo`.

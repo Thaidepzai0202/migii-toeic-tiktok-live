@@ -3,11 +3,13 @@
 //
 //   node build_bricky.js            dựng lại toàn bộ, GHI ĐÈ file
 //   node build_bricky.js --list     in thêm mọi "từ thêm" (từ hợp lệ ngoài bảng) để soát bằng mắt
+//   node build_bricky.js --out <file>  ghi ra file khác (vd dựng thử khi server live đang chạy)
 //
 // Mỗi đề = một bộ 4–5 chữ cái (lấy từ một từ 4–5 chữ của kho Migii) kèm:
 //   board: 5–7 từ ĐỊNH SẴN lên bảng ô, đều là từ Migii có nghĩa tiếng Việt, luôn có từ dùng hết bộ chữ. Nguồn, theo thứ tự ưu tiên:
-//          data/bank.json (kho bài học) rồi data/word-300.json, data/word-400.json (bộ từ của kênh dưới 450, cùng nguồn với khung Word).
-//          Riêng bank.json không đủ: chỉ 18 bộ chữ ra được 5 từ trở lên.
+//          data/bank.json (kho bài học) rồi data/word-300.json, data/word-400.json (bộ từ của kênh dưới 450, cùng nguồn với khung Word), rồi data/word-500.json.
+//          Riêng bank.json không đủ: chỉ 18 bộ chữ ra được 5 từ trở lên. 07/12/2026 người dùng muốn gấp đôi số đề: thêm word-500 (từ 3–6 chữ của mốc này
+//          vẫn là từ cơ bản: ear, meat, wire…) → 35 đề thành 88, đề bảng cuối 12 thành 47; từ word-500 xếp sau nên bảng vẫn ưu tiên từ quen hơn.
 //   extra: mọi từ tiếng Anh hợp lệ KHÁC ghép được từ bộ chữ (3 chữ cái trở lên), tra từ điển dict.js (Hunspell en_US, đã chặn từ tục).
 // Khi live, người xem gõ từ nào thì chỉ tra hai danh sách này: có = hợp lệ (+1), không có = bình luận thường.
 // Luật chọn đề (người dùng chốt 19/11/2026): bảng 5–7 từ (lúc đầu 3–6, cùng ngày người dùng tăng lên vì bảng 3 từ trông thưa); bộ chữ ra quá MAX_VALID từ hợp lệ thì bỏ (một người gõ hết sẽ lệch điểm so với khung khác).
@@ -19,7 +21,7 @@ const MIN_BOARD = 5, MAX_BOARD = 7, MAX_VALID = 20;
 // Bảng CUỐI mỗi lượt (người dùng 19/11/2026: "màn cuối khó hơn, nhiều từ hơn, thời gian x1,5, điểm x2"): bộ 6 chữ cái, đúng FINAL_BOARD từ lên bảng
 // (8 từ = 4 hàng 2 cột, vừa chỗ bảng 7 từ thường), trần từ hợp lệ nới lên FINAL_MAX_VALID vì bộ 6 chữ ghép được nhiều từ hơn. Ghi vào `finals`.
 const FINAL_LEN = 6, FINAL_BOARD = 8, FINAL_MAX_VALID = 30;
-const OUT = path.join(__dirname, 'data', 'bricky.json');
+const OUT = process.argv.includes('--out') ? path.resolve(process.argv[process.argv.indexOf('--out') + 1]) : path.join(__dirname, 'data', 'bricky.json');
 
 // Người dùng chốt 19/11/2026: tính mọi từ tiếng Anh CÓ TRONG TỪ ĐIỂN, kể cả từ hiếm (awn, erg, tarn…). Hunspell còn nhận thêm những thứ
 // không phải từ: chữ viết tắt (etc, hrs, amt), dạng cổ / phương ngữ (hast, nae), mảnh từ chỉ đi trong cụm (situ) → loại tay ở đây.
@@ -36,7 +38,7 @@ const add = (word, m) => {
   if (/^[a-z]{3,6}$/.test(w) && m && !exclude.has(word) && !dict.BAD_IN_GRID.has(w) && !bank.has(w)) bank.set(w, { w, m, i: bank.size });
 };
 for (const x of JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'bank.json'), 'utf8'))) add(x.w, String(x.m || '').split(/[,;]/)[0].trim());
-for (const n of [300, 400]) {
+for (const n of [300, 400, 500]) {
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', `word-${n}.json`), 'utf8'));
   for (const x of d.words || d) add(x.w, String((x.vi || [])[0] || '').trim());
 }
@@ -83,7 +85,7 @@ function build(lens, minB, maxB, maxValid) {
 const { out: sets, skipped } = build([4, 5], MIN_BOARD, MAX_BOARD, MAX_VALID);
 const { out: finals, skipped: skippedF } = build([FINAL_LEN], FINAL_BOARD, FINAL_BOARD, FINAL_MAX_VALID);
 
-const note = 'Bộ đề khung Bricky, sinh bằng build_bricky.js từ data/bank.json + data/word-300.json + data/word-400.json (từ lên bảng) và từ điển dict.js (từ thêm). File sinh ra, build lại sẽ ghi đè. ' +
+const note = 'Bộ đề khung Bricky, sinh bằng build_bricky.js từ data/bank.json + data/word-300.json + data/word-400.json + data/word-500.json (từ lên bảng) và từ điển dict.js (từ thêm). File sinh ra, build lại sẽ ghi đè. ' +
   'Muốn bỏ một từ thêm: ghi vào BO trong build_bricky.js rồi chạy lại.';
 fs.writeFileSync(OUT, JSON.stringify({ note, sets, finals }, null, 0).replace(/\{"letters"/g, '\n{"letters"').replace(/\]\}$/, '\n]}') + '\n');
 

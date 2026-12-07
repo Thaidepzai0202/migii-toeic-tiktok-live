@@ -19,7 +19,7 @@ const OFFENSIVE = new Set(['fuck', 'fucks', 'fucked', 'fucker', 'shit', 'shits',
   'slut', 'sluts', 'whore', 'whores', 'bitch', 'bitches', 'bastard', 'bastards', 'asshole', 'ass', 'arse', 'anal', 'anus', 'rape', 'raped', 'rapes', 'rapist',
   'nazi', 'nazis', 'porn', 'porno', 'sex', 'sexy', 'tits', 'tit', 'boob', 'boobs', 'penis', 'vagina', 'nigger', 'nigga', 'fag', 'fags', 'faggot', 'retard',
   'retarded', 'kike', 'spic', 'chink', 'gook', 'dyke', 'tranny', 'cum', 'jizz', 'wank', 'wanker', 'twat', 'prick', 'hooker', 'milf', 'hitler', 'dildo',
-  'incest', 'molest', 'pedo', 'horny', 'wog', 'wogs', 'yid', 'yids']);
+  'incest', 'molest', 'pedo', 'horny', 'wog', 'wogs', 'yid', 'yids', 'clit', 'clits', 'limey', 'limeys']);
 // Từ nhạy cảm nhẹ: người xem gõ vẫn được chấp nhận (không đáng loại) nhưng không để xuất hiện trong ma trận Săn từ vì ma trận do mình dựng sẵn
 const MILD = new Set(['damn', 'dammit', 'crap', 'butt', 'screw', 'naked', 'nude', 'nudes']);
 const BAD_IN_GRID = new Set([...OFFENSIVE, ...MILD]);
@@ -33,15 +33,19 @@ const BO = new Set(('attn cert ctn def enc furn ind inf rehi thru wot adv amt ca
   'adj ans arr aux ave avg cis cit col com deg doz dpi eds emf ens esp exp fem fol fut fwy gov hwy isl jun lav lib liq mes mos mun mus mys obj opp qty rem riv sci seq sim soc sqq syn ' +
   'uhf ult usu val var veg viz vol xor yrs abbr acct advt asap assn asst atty avdp biog biol capt chem chge comm comp cons cont corr dded dict dist dost eccl ecol econ educ elem elev encl ency ' +
   'erst excl foll freq geog geom govt hosp incl inst ital mach masc mdse meas misc mtge natl neut orig phys pkwy pref pres prov ques recd secy shew subj supp supt terr xref ' +
-  'assoc contd equiv illus instr suppl treas abbrev approx colloq imperf interj specif transl canst hadst mayst saith').split(' '));
+  'assoc contd equiv illus instr suppl treas abbrev approx colloq imperf interj specif transl canst hadst mayst saith ' +
+  // 07/12/2026 soát khi Bricky thêm từ mốc 500 (node build_bricky.js --list)
+  'chm cwt dbl dept dpt mfr mgr pct rps tsp lvi alt sec lat moi dis bani derv ole hath ope weest caner').split(' '));
 // Từ thô / nhạy cảm nhẹ: là từ thật nhưng không cộng điểm và không hiện trên màn live của thương hiệu giáo dục (từ tục nặng đã ở OFFENSIVE).
 const THO = new Set(('fart hos hots nob nobs nuder prat teat teats tush ' +
   'poo poos poop poops pee pees peed peeing pis turd turds wop wops gyp gyps gypped perv pervs barf barfs narc wino winos honky dago dagoes darkie whitey pinko nympho bimbo bimbos busty ' +
-  'balls arsed arsing bitchy crappy condom condoms sexpot sexily niggaz nookie boink tarty spliff homo homos coon coons fanny boner boners pimp pimps puke pukes puked snot fatso pissy').split(' '));
+  'balls arsed arsing bitchy crappy condom condoms sexpot sexily niggaz nookie boink tarty spliff homo homos coon coons fanny boner boners pimp pimps puke pukes puked snot fatso pissy ' +
+  'eff effing').split(' '));
 // Từ ẨN (người dùng chốt 04/12/2026, sau khi live bị TikTok giới hạn vì "Quấy rối và bắt nạt"): từ chê bai, chửi, bạo lực, xu hướng tính dục
 // hay bị dùng để trêu. Là từ thật nên người gõ VẪN được điểm, nhưng chữ không bao giờ hiện lên màn (bảng gạch, "Từ thêm", "Còn nữa", ô Câu trả lời).
 // Hiện đang áp cho Bricky (server.js). Thêm dần khi đọc nhật ký bình luận (npm run binh-luan).
 const AN = new Set(('stupid stupider idiot idiots idiocy idiotic moron morons moronic loser losers dumb dumber dumbest dumbo dummy dummies ' +
+  'berk berks baldy runt runts rube rubes cad cads ' +
   'dork dorks dorky dweeb dweebs nerd nerds nerdy jerk jerks freak freaks freaky creep creeps creepy psycho psychos weirdo weirdos ' +
   'ugly uglier ugliest hideous fatty fatties fat fats fatter fattest obese lame lamer lamest suck sucks sucked sucker suckers sucky ' +
   'trash trashy scum scummy scumbag pathetic useless worthless clown clowns bozo bozos noob noobs twit twits nitwit nitwits dimwit dimwits ' +
