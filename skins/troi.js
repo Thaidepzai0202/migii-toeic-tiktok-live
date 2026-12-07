@@ -167,7 +167,10 @@ ${S} #breakScr .gold,${S} #breakScr .rules,${S} .scr .appcard{background:rgba(25
 // giờ là ~50 đám xếp 11 hàng so le chồng kín màn, lớp lót phía sau cùng màu lòng mây để khe hở (nếu có) vẫn là mây. Ninja là ảnh động img/ninja-luot.webp (skins/build_ninja.js).
 // Lớp .skintr chạy khi có class .go (public/index.html: skinHold). swap = lúc đã che kín, trang mới dựng màn mới; total = hết hiệu ứng.
 // Đổi nhịp thì sửa cả keyframes lẫn hai số này.
-exports.tr = { swap: 1100, total: 3150 };
+// 07/12/2026 người dùng chốt thêm app vào chuyển cảnh ("spam người dùng một cách dịu dàng nhất", bản "Phi cơ kéo băng rôn" ở design/out/man-chuyen-10.html):
+// lúc mây che kín, phi cơ kéo băng rôn có biểu tượng app, tên Migii TOEIC, câu giới thiệu, nút Tải app bay ngang, chậm lại giữa màn rồi bay tiếp.
+// Vì thế chuyển cảnh dài hơn (mây che kín ~1,8 giây thay vì ~0,7) để kịp đọc; server cho đồng hồ câu đầu lượt đứng thêm (trWait).
+exports.tr = { swap: 1300, total: 4200 };
 const MAY = { 1: 418 / 315, 2: 376 / 293, 3: 281 / 157, 4: 753 / 230, 5: 648 / 259, 6: 591 / 266 }; // tỉ lệ rộng / cao của từng ảnh mây
 // Lưới mây phủ kín 1080×1920: 11 hàng so le (5 đám rồi 4 đám), đám nào cũng chồng lên đám bên cạnh; mỗi đám bay vào từ mép gần nó nhất.
 const tcloud = () => {
@@ -188,22 +191,39 @@ exports.trCss = `
 .skintr.go{display:block}
 .skintr i,.skintr b,.skintr u{display:block;font-style:normal;text-decoration:none}
 .sb-veil{position:absolute;inset:0;background:linear-gradient(180deg,#d3ecf6,#e9f6fb);opacity:0}
-.skintr.go .sb-veil{animation:sbVeil 3s linear both}
+.skintr.go .sb-veil{animation:sbVeil 4.2s linear both}
 @keyframes sbVeil{0%,18%{opacity:0}33%,66%{opacity:1}84%,100%{opacity:0}}
 .sb-tc{position:absolute;opacity:0}
 .sb-tc b{width:100%;height:100%;background:center/contain no-repeat;animation:sbTcBob 1.5s ease-in-out var(--d) infinite alternate}
 @keyframes sbTcBob{from{transform:translateY(-12px) scale(1)}to{transform:translateY(12px) scale(1.06)}}
-.skintr.go .sb-tc{animation:sbTcIn .72s cubic-bezier(.15,.85,.3,1) var(--d) both,sbTcOut .78s cubic-bezier(.6,0,.85,.35) calc(1.95s + var(--o)) forwards}
+.skintr.go .sb-tc{animation:sbTcIn .72s cubic-bezier(.15,.85,.3,1) var(--d) both,sbTcOut .78s cubic-bezier(.6,0,.85,.35) calc(3.05s + var(--o)) forwards}
 @keyframes sbTcIn{from{transform:translate(var(--fx),var(--fy)) scale(.6) rotate(var(--r));opacity:0}25%{opacity:1}to{transform:none;opacity:1}}
 @keyframes sbTcOut{from{transform:none;opacity:1}75%{opacity:1}to{transform:translate(var(--fx),var(--fy)) scale(.6) rotate(var(--r));opacity:0}}
-.sb-tn{position:absolute;left:300px;top:610px;width:480px;height:470px;scale:1.5;transform:translateX(-1300px)}
+.sb-tn{position:absolute;left:300px;top:330px;width:480px;height:470px;scale:1.5;transform:translateX(-1300px)}
 .sb-tn img{position:absolute;left:60px;top:0;width:360px;height:359px;transform:scaleX(-1)}
 .sb-tn b{position:absolute;left:0;top:262px;width:480px;height:200px;background:url(img/nen/may-3.png) center/contain no-repeat;filter:drop-shadow(0 16px 18px rgba(13,60,120,.3))}
-.skintr.go .sb-tn{animation:sbRide 3s both}
+.skintr.go .sb-tn{animation:sbRide 4.2s both}
 @keyframes sbRide{0%{transform:translateX(-1300px) rotate(-8deg);animation-timing-function:cubic-bezier(.1,.8,.3,1)}22%{transform:translateX(26px) rotate(5deg)}28%{transform:translateX(0) rotate(0)}40%{transform:translateY(-22px) rotate(-2deg)}50%{transform:translateY(0) rotate(0)}58%{transform:translateX(-40px) rotate(-6deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}78%,100%{transform:translateX(1350px) rotate(9deg)}}
-html[data-skin="troi"] #stage{--fly0:1.1s}
+html[data-skin="troi"] #stage{--fly0:1.9s}
+/* khối app: phi cơ kéo băng rôn */
+.skintr .tw{position:absolute;left:0;top:1150px;display:flex;align-items:center;opacity:0;z-index:5}
+.skintr.go .tw{animation:t1Tow 4.2s both}
+@keyframes t1Tow{0%{transform:translateX(1150px);opacity:1;animation-timing-function:cubic-bezier(.15,.8,.3,1)}30%{transform:translateX(30px)}68%{transform:translateX(-10px);animation-timing-function:cubic-bezier(.6,0,.9,.5)}92%,100%{transform:translateX(-1500px);opacity:1}}
+.skintr .tw .pl{flex:none;width:150px;height:112px;transform:scaleX(-1) rotate(-14deg);filter:drop-shadow(0 14px 14px rgba(13,60,120,.3));animation:t1Pl 1s ease-in-out infinite alternate}
+.skintr .tw .pl svg{display:block;width:100%;height:100%}
+@keyframes t1Pl{from{translate:0 -8px}to{translate:0 8px}}
+.skintr .tw .rp{flex:none;width:44px;height:3px;background:rgba(13,60,120,.5)}
+.skintr .tw .bn{position:relative;flex:none;display:flex;align-items:center;gap:18px;height:158px;padding:0 30px 0 22px;background:#fff;border-radius:10px;box-shadow:0 0 0 5px #3d9df2,0 18px 34px rgba(13,60,120,.3);transform-origin:0 50%;animation:t1Flap .5s ease-in-out infinite alternate}
+.skintr .tw .bn::after{content:'';position:absolute;right:-34px;top:0;width:40px;height:100%;background:#fff;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%);box-shadow:0 0 0 5px #3d9df2}
+@keyframes t1Flap{from{transform:skewY(-2deg) scaleY(.98)}to{transform:skewY(2deg) scaleY(1.02)}}
+.skintr .tw .bn > img{width:112px;height:112px;border-radius:28px;box-shadow:0 6px 12px rgba(13,60,120,.25)}
+.skintr .ap-tx b{display:block;font-size:50px;line-height:1.05;color:#1565c0;font-weight:900}.skintr .ap-tx span{display:block;font-size:25px;font-weight:700;color:#4b6482}
+.skintr .tw .dl{flex:none;margin-left:6px;font-size:26px;font-weight:900;color:#fff;background:linear-gradient(180deg,#3d9df2,#1565c0);border-radius:40px;padding:12px 22px;box-shadow:0 8px 16px rgba(21,101,192,.35);animation:t1Dl 1s ease-in-out infinite}
+@keyframes t1Dl{50%{transform:scale(1.07)}}
+
 `;
-exports.trHtml = () => '<div class="skintr"><i class="sb-veil"></i>' + tcloud() + '<i class="sb-tn"><img src="img/ninja-luot.webp" alt=""><b></b></i></div>';
+const APP_TW = "<div class=\"tw\"><i class=\"pl\"><svg viewBox=\"0 0 220 166\"><path d=\"M8 96 L200 30 Q216 26 212 40 L196 58 L60 118 Z\" fill=\"#fff\"/><path d=\"M98 76 L150 8 L170 12 L138 66 Z\" fill=\"#d6e9fb\"/><path d=\"M84 104 L120 150 L138 148 L118 96 Z\" fill=\"#b5d5f5\"/><path d=\"M22 92 L8 62 L22 60 L44 86 Z\" fill=\"#d6e9fb\"/><circle cx=\"170\" cy=\"44\" r=\"5\" fill=\"#3d9df2\"/><circle cx=\"150\" cy=\"52\" r=\"5\" fill=\"#3d9df2\"/><circle cx=\"130\" cy=\"60\" r=\"5\" fill=\"#3d9df2\"/></svg></i><i class=\"rp\"></i><div class=\"bn\"><img src=\"img/appicon.png\" alt=\"\"><div class=\"ap-tx\"><b>Migii TOEIC</b><span>Luyện thi TOEIC trên điện thoại</span></div><i class=\"dl\">Tải app ↓</i></div></div>";
+exports.trHtml = () => '<div class="skintr"><i class="sb-veil"></i>' + tcloud() + '<i class="sb-tn"><img src="img/ninja-luot.webp" alt=""><b></b></i>' + APP_TW + '</div>';
 
 // ================= CHUYỂN SANG MÀN VỀ ĐÍCH (người dùng đặt 04/12/2026): vẫn là mây như chuyển cảnh thường, nhưng mây đen lại và ngả xanh thành mây giông,
 // mưa xiên, chớp loé + tia sét, chữ "VỀ ĐÍCH" hiện trong ánh chớp; dài GẤP ĐÔI chuyển cảnh thường (người dùng chốt). Thay cho màn chuyển chung #boost

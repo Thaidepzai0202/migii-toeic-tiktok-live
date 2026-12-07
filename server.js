@@ -40,6 +40,8 @@ let SKIN = SKIN_ARG;
 // Màn chuyển "VỀ ĐÍCH" của bộ giao diện dài gấp đôi chuyển cảnh thường (người dùng chốt 04/12/2026, ~6,5 giây, skins/*.js `fin.total`) → câu / bảng / ván
 // về đích cho đồng hồ đứng ít nhất chừng đó (base = số giây đứng sẵn của khung đó, dùng khi không có bộ giao diện), để màn chuyển không ăn vào giờ chơi.
 const finWait = (base) => Math.max(base, Math.ceil((skin.SKINS[SKIN]?.fin?.total || 0) / 1000));
+// Giây đồng hồ câu đầu lượt đứng thêm cho chuyển cảnh có app (setPhase); không có bộ giao diện thì 0.
+const trWait = () => Math.round((skin.SKINS[SKIN]?.tr?.total || 0) / 1000);
 if (SKIN && !skin.has(SKIN)) { console.error(`--skin không hợp lệ: "${SKIN}" (chọn ${Object.keys(skin.SKINS).join(' · ')})`); process.exit(1); }
 const SKIN_FILE = path.join(__dirname, 'data', `giao-dien-${PORT}${TAG ? '-' + TAG : ''}.json`);
 try {
@@ -1417,10 +1419,19 @@ function push() {
 
 // ---------- vòng chơi ----------
 function setPhase(p, sec) {
+  const from = phase;
   phase = p;
   pausedAt = null;
   const t = Date.now();
   timer = { startedAt: t, endsAt: sec == null ? null : t + sec * 1000 };
+  // Chuyển cảnh có app của bộ giao diện (người dùng chốt 07/12/2026, ~4,2–4,6 giây, skins/*.js `tr.total`): câu đầu lượt (đi từ màn chờ vào) cho đồng hồ
+  // đứng chừng đó, kẻo người xem mất giờ trả lời lúc màn còn bị che. round.finGrace: bot / người xem ảo cũng chờ hết rồi mới gõ.
+  if (p === 'question' && from === 'break' && round && trWait()) {
+    const g = trWait();
+    round.finGrace = (round.finGrace || 0) + g;
+    timer.startedAt += g * 1000;
+    if (timer.endsAt != null) timer.endsAt += g * 1000;
+  }
   // Chốt đáp án trễ (20/11/2026): màn live TikTok trễ ~4 giây so với server, nên người xem thấy câu hỏi muộn và gõ ở giây cuối thì bình luận
   // tới server khi câu đã công bố → mất. Mọi câu có đếm giờ: server nhận thêm CFG.lateSec giây; màn live nhận endsAt đã trừ round.late
   // (publicState) nên đồng hồ vẫn về 0 đúng giờ rồi mới công bố. Thế chữ có nhịp riêng (CHAIN_LATE trong chainClock).

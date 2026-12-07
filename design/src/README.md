@@ -134,3 +134,19 @@ node design/src/man_ket_10.js        # → design/out/man-ket-10.html
   Bản 2 và 4 của Bầu trời dùng font viết tay Dancing Script (Google Fonts), game chưa tải font này.
 - **Đã chốt 07/12/2026:** Bầu trời bản 2 (Chữ viết bằng khói), Đại dương bản 2 (Rương báu) với hạng 1 2 3 đổi thành vỏ sò. Bản chạy thật nằm ở
   `skins/troi.js`, `skins/bien.js` (`outroCss`, `outroHtml`); `man_ket/t2.js`, `b2.js` chỉ còn là bản vẽ mẫu (b2 vẫn là đồng xu).
+
+## 10 phương án chuyển cảnh có app (`man_chuyen_10.js`, 07/12/2026)
+
+Người dùng muốn mỗi lần chuyển màn hiện app Migii TOEIC để mời tải "một cách dịu dàng nhất", xin 5 bản mỗi bộ giao diện.
+
+```bash
+node design/src/man_chuyen/chup.js     # chụp nền: màn chờ + màn hỏi thật của từng bộ → design/out/man-chuyen/*.png
+node design/src/man_chuyen_10.js       # → design/out/man-chuyen-10.html
+```
+
+- `man_chuyen/t1…t5.js` (Bầu trời), `b1…b5.js` (Đại dương): `{ name, note, total, swap, css, html }`; html chèn vào lớp `.skintr` của bộ giao diện
+  (`skins/*.js` `trHtml`), css kéo dài nhịp (`TROI_LONG`, `BIEN_LONG` trong `man_chuyen/chung.js`) và thêm khối app.
+- Các bản dài hơn chuyển cảnh đang dùng khoảng 1–1,3 giây (che kín ~1,8 giây thay vì ~0,7) để kịp đọc tên app. Khi port: sửa `exports.tr` trong
+  `skins/` theo `total`/`swap` của bản được chọn, và cân nhắc cho đồng hồ câu đầu lượt đứng thêm chừng đó.
+- Chữ chỉ dùng câu đã có trên màn live hoặc trong CLAUDE.md ("Luyện miễn phí Part 1, 2, 5"). Chưa có mã QR (link tải chờ Marketing).
+- **Đã chốt 07/12/2026:** Bầu trời bản 1 (Phi cơ kéo băng rôn), Đại dương bản 4 (Rương báu mở ra app); đã đưa vào `skins/` (trCss, trHtml, exports.tr).

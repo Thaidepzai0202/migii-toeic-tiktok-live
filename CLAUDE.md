@@ -64,6 +64,10 @@ lúc lưu thì theo cờ. Đừng ghi `SKIN` vào `.env` khi chạy nhiều kên
   Đại dương = Ninja đội mũ chụp thợ lặn đi ngang qua, bong bóng từ dưới thổi lên nhiều dần, che khuất rồi chuyển màn (bong bóng phải
   **trông thật**: bóng kính trong + khối nước sủi bọt, không vẽ hình tròn trắng đặc). Ninja trong chuyển cảnh là **ảnh động**
   `public/img/ninja-luot.webp`, dựng từ `ninja-dash.gif` bằng `node skins/build_ninja.js` (tách nền; cần ffmpeg + img2webp).
+- **App trong chuyển cảnh** (người dùng chốt 07/12/2026: "spam người dùng một cách dịu dàng nhất", khuyên tải app; chọn từ 10 bản ở
+  `design/out/man-chuyen-10.html`): Bầu trời = phi cơ kéo băng rôn có biểu tượng app, tên Migii TOEIC, câu giới thiệu, nút Tải app; Đại dương = rương
+  báu mở ra app (biểu tượng app nổi lên, tên app, nút App Store / Google Play). Chuyển cảnh vì thế dài 4,2 / 4,6 giây (che kín ~1,8 giây cho kịp đọc);
+  câu đầu mỗi lượt cho đồng hồ đứng thêm chừng đó (`trWait` trong `setPhase`, server.js). CSS khối app phải bọc trong `.skintr` (game có lớp `.ic`, `.tx`…).
 - **Chuyển sang màn về đích** (người dùng đặt 04/12/2026, thay màn chuyển chung `#boost` khi có bộ giao diện), dài **gấp đôi** chuyển cảnh thường:
   Bầu trời = mây ùa vào rồi đen lại, ngả xanh thành mây giông (mưa, chớp, sét); Đại dương = núi lửa phun trào, **không** tia sáng xoay phía sau,
   dung nham dâng che màn. `skinFinHold` (public/index.html) giữ màn cũ tới lúc che kín; `boostFx` chỉ điền chữ. Đồng hồ câu về đích đứng ít nhất
