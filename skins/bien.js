@@ -246,37 +246,37 @@ exports.trCss = `
 html[data-skin="bien"] #stage{--fly0:1.8s}
 .skintr .sb-dv{top:1280px;scale:1}
 /* khối app: rương báu mở ra app */
-.skintr .sc{position:absolute;inset:0;opacity:0;z-index:5}
-.skintr.go .sc{animation:b4Sc 4.6s both}
+.skintr .ap-sc{position:absolute;inset:0;opacity:0;z-index:5}
+.skintr.go .ap-sc{animation:b4Sc 4.6s both}
 @keyframes b4Sc{0%,22%{opacity:0}30%,72%{opacity:1}82%,100%{opacity:0}}
-.skintr .ch{position:absolute;left:380px;top:860px;width:320px;height:150px;perspective:900px}
-.skintr.go .ch{animation:b4Ch .8s cubic-bezier(.2,.9,.3,1.2) 1s both}
+.skintr .ap-ch{position:absolute;left:380px;top:860px;width:320px;height:150px;perspective:900px}
+.skintr.go .ap-ch{animation:b4Ch .8s cubic-bezier(.2,.9,.3,1.2) 1s both}
 @keyframes b4Ch{from{transform:translateY(400px)}to{transform:none}}
-.skintr .ch .bd{position:absolute;inset:0;border-radius:12px 12px 20px 20px;background:linear-gradient(90deg,transparent 0 12%,#e3b62c 12% 16%,transparent 16% 84%,#e3b62c 84% 88%,transparent 88%),repeating-linear-gradient(180deg,#8a5a2b 0 32px,#6b421c 32px 36px),#8a5a2b;box-shadow:inset 0 -12px 18px rgba(0,0,0,.35),0 18px 26px rgba(3,30,34,.5),0 0 0 5px #c9971a}
-.skintr .ch .lk{position:absolute;left:50%;top:20px;width:48px;height:56px;margin-left:-24px;border-radius:10px 10px 20px 20px;background:linear-gradient(180deg,#fff1a8,#e3b62c 50%,#9a7209)}
-.skintr .ch .ld{position:absolute;left:-6px;right:-6px;top:-66px;height:72px;border-radius:100px 100px 10px 10px / 60px 60px 10px 10px;transform-origin:50% 100%;background:linear-gradient(90deg,transparent 0 12%,#e3b62c 12% 16%,transparent 16% 84%,#e3b62c 84% 88%,transparent 88%),linear-gradient(180deg,#a36f3c,#6b421c);box-shadow:0 0 0 5px #c9971a}
-.skintr.go .ch .ld{animation:b4Lid .8s cubic-bezier(.3,1.5,.5,1) 1.6s both}
+.skintr .ap-ch .ap-cbd{position:absolute;inset:0;border-radius:12px 12px 20px 20px;background:linear-gradient(90deg,transparent 0 12%,#e3b62c 12% 16%,transparent 16% 84%,#e3b62c 84% 88%,transparent 88%),repeating-linear-gradient(180deg,#8a5a2b 0 32px,#6b421c 32px 36px),#8a5a2b;box-shadow:inset 0 -12px 18px rgba(0,0,0,.35),0 18px 26px rgba(3,30,34,.5),0 0 0 5px #c9971a}
+.skintr .ap-ch .ap-lk{position:absolute;left:50%;top:20px;width:48px;height:56px;margin-left:-24px;border-radius:10px 10px 20px 20px;background:linear-gradient(180deg,#fff1a8,#e3b62c 50%,#9a7209)}
+.skintr .ap-ch .ap-ld{position:absolute;left:-6px;right:-6px;top:-66px;height:72px;border-radius:100px 100px 10px 10px / 60px 60px 10px 10px;transform-origin:50% 100%;background:linear-gradient(90deg,transparent 0 12%,#e3b62c 12% 16%,transparent 16% 84%,#e3b62c 84% 88%,transparent 88%),linear-gradient(180deg,#a36f3c,#6b421c);box-shadow:0 0 0 5px #c9971a}
+.skintr.go .ap-ch .ap-ld{animation:b4Lid .8s cubic-bezier(.3,1.5,.5,1) 1.6s both}
 @keyframes b4Lid{to{transform:rotateX(-118deg)}}
-.skintr .gl{position:absolute;left:330px;top:400px;width:420px;height:470px;background:linear-gradient(0deg,rgba(255,225,120,.85),rgba(255,225,120,.2) 55%,transparent);clip-path:polygon(30% 100%,70% 100%,100% 0,0 0);opacity:0}
-.skintr.go .gl{animation:b4Gl 4.6s both}
+.skintr .ap-gl{position:absolute;left:330px;top:400px;width:420px;height:470px;background:linear-gradient(0deg,rgba(255,225,120,.85),rgba(255,225,120,.2) 55%,transparent);clip-path:polygon(30% 100%,70% 100%,100% 0,0 0);opacity:0}
+.skintr.go .ap-gl{animation:b4Gl 4.6s both}
 @keyframes b4Gl{0%,36%{opacity:0}44%,70%{opacity:.8}80%,100%{opacity:0}}
-.skintr .ic{position:absolute;left:430px;top:560px;width:220px;height:220px;border-radius:54px;overflow:hidden;box-shadow:0 0 0 6px #f1c232,0 0 50px rgba(255,220,120,.9),0 16px 30px rgba(3,30,34,.45);opacity:0}
-.skintr .ic img{display:block;width:100%;height:100%}
-.skintr .ic::after{content:'';position:absolute;top:0;bottom:0;left:0;width:80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);animation:b4Sh 1.8s ease-in-out 2.4s infinite}
+.skintr .ap-ic{position:absolute;left:430px;top:560px;width:220px;height:220px;border-radius:54px;overflow:hidden;box-shadow:0 0 0 6px #f1c232,0 0 50px rgba(255,220,120,.9),0 16px 30px rgba(3,30,34,.45);opacity:0}
+.skintr .ap-ic img{display:block;width:100%;height:100%}
+.skintr .ap-ic::after{content:'';position:absolute;top:0;bottom:0;left:0;width:80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);animation:b4Sh 1.8s ease-in-out 2.4s infinite}
 @keyframes b4Sh{0%,30%{transform:translateX(-120px) skewX(-18deg)}100%{transform:translateX(320px) skewX(-18deg)}}
-.skintr.go .ic{animation:b4Ic 1s cubic-bezier(.2,.9,.3,1.3) 1.8s both}
+.skintr.go .ap-ic{animation:b4Ic 1s cubic-bezier(.2,.9,.3,1.3) 1.8s both}
 @keyframes b4Ic{from{opacity:0;transform:translateY(300px) scale(.3)}to{opacity:1;transform:none}}
-.skintr .spk{position:absolute;width:var(--s);height:var(--s);background:#fff3b0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;animation:b4Spk var(--d) ease-in-out var(--t) infinite}
+.skintr .ap-spk{position:absolute;width:var(--s);height:var(--s);background:#fff3b0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;animation:b4Spk var(--d) ease-in-out var(--t) infinite}
 @keyframes b4Spk{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
-.skintr .tx{position:absolute;left:150px;right:150px;top:1060px;text-align:center;opacity:0;padding:22px 30px 26px;border-radius:40px;background:rgba(10,79,85,.88);box-shadow:0 0 0 4px #e3b62c,0 0 40px rgba(255,210,90,.45),0 18px 36px rgba(3,30,34,.4)}
-.skintr.go .tx{animation:b4Tx 1s ease-out 2.2s both}
+.skintr .ap-tt{position:absolute;left:150px;right:150px;top:1060px;text-align:center;opacity:0;padding:22px 30px 26px;border-radius:40px;background:rgba(10,79,85,.88);box-shadow:0 0 0 4px #e3b62c,0 0 40px rgba(255,210,90,.45),0 18px 36px rgba(3,30,34,.4)}
+.skintr.go .ap-tt{animation:b4Tx 1s ease-out 2.2s both}
 @keyframes b4Tx{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-.skintr .tx b{display:block;font-size:66px;font-weight:900;line-height:1.05;color:transparent;background:linear-gradient(120deg,#8a6508,#d9a520 25%,#fff1a8 40%,#e3b62c 55%,#9a7209 75%,#ffe07a);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #052b2e)}
-.skintr .tx span{display:block;font-size:32px;font-weight:800;color:#fff;margin-top:6px;text-shadow:0 3px 0 rgba(10,79,85,.6)}
+.skintr .ap-tt b{display:block;font-size:66px;font-weight:900;line-height:1.05;color:transparent;background:linear-gradient(120deg,#8a6508,#d9a520 25%,#fff1a8 40%,#e3b62c 55%,#9a7209 75%,#ffe07a);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #052b2e)}
+.skintr .ap-tt span{display:block;font-size:32px;font-weight:800;color:#fff;margin-top:6px;text-shadow:0 3px 0 rgba(10,79,85,.6)}
 .skintr .ap-bd{display:flex;justify-content:center;gap:16px;margin-top:20px}.skintr .ap-bd img{height:70px}
 
 `;
-const APP_CHEST = "<div class=\"sc\"><i class=\"gl\"></i><i class=\"spk\" style=\"left:358px;top:547px;--s:41px;--d:1.6s;--t:2.8s\"></i><i class=\"spk\" style=\"left:532px;top:668px;--s:41px;--d:2.6s;--t:2.3s\"></i><i class=\"spk\" style=\"left:663px;top:529px;--s:30px;--d:2.3s;--t:3.0s\"></i><i class=\"spk\" style=\"left:645px;top:652px;--s:23px;--d:2.8s;--t:2.6s\"></i><i class=\"spk\" style=\"left:555px;top:625px;--s:33px;--d:2.4s;--t:1.9s\"></i><i class=\"spk\" style=\"left:697px;top:765px;--s:42px;--d:2.7s;--t:2.0s\"></i><i class=\"spk\" style=\"left:599px;top:875px;--s:23px;--d:2.6s;--t:2.9s\"></i><i class=\"spk\" style=\"left:642px;top:508px;--s:43px;--d:1.9s;--t:2.3s\"></i><i class=\"spk\" style=\"left:583px;top:790px;--s:42px;--d:2.3s;--t:2.5s\"></i><i class=\"spk\" style=\"left:669px;top:828px;--s:30px;--d:1.9s;--t:2.8s\"></i><i class=\"spk\" style=\"left:355px;top:630px;--s:22px;--d:1.8s;--t:2.6s\"></i><i class=\"spk\" style=\"left:694px;top:858px;--s:42px;--d:2.4s;--t:2.4s\"></i><i class=\"spk\" style=\"left:523px;top:754px;--s:28px;--d:2.7s;--t:3.4s\"></i><i class=\"spk\" style=\"left:660px;top:585px;--s:40px;--d:1.6s;--t:3.2s\"></i>\n<div class=\"ch\"><i class=\"ld\"></i><i class=\"bd\"></i><i class=\"lk\"></i></div><div class=\"ic\"><img src=\"img/appicon.png\" alt=\"\"></div>\n<div class=\"tx\"><b>Migii TOEIC</b><span>Luyện thi TOEIC trên điện thoại</span><div class=\"ap-bd\"><img src=\"img/appstore.svg\" alt=\"App Store\"><img src=\"img/googleplay.svg\" alt=\"Google Play\"></div></div></div>";
+const APP_CHEST = "<div class=\"ap-sc\"><i class=\"ap-gl\"></i><i class=\"ap-spk\" style=\"left:358px;top:547px;--s:41px;--d:1.6s;--t:2.8s\"></i><i class=\"ap-spk\" style=\"left:532px;top:668px;--s:41px;--d:2.6s;--t:2.3s\"></i><i class=\"ap-spk\" style=\"left:663px;top:529px;--s:30px;--d:2.3s;--t:3.0s\"></i><i class=\"ap-spk\" style=\"left:645px;top:652px;--s:23px;--d:2.8s;--t:2.6s\"></i><i class=\"ap-spk\" style=\"left:555px;top:625px;--s:33px;--d:2.4s;--t:1.9s\"></i><i class=\"ap-spk\" style=\"left:697px;top:765px;--s:42px;--d:2.7s;--t:2.0s\"></i><i class=\"ap-spk\" style=\"left:599px;top:875px;--s:23px;--d:2.6s;--t:2.9s\"></i><i class=\"ap-spk\" style=\"left:642px;top:508px;--s:43px;--d:1.9s;--t:2.3s\"></i><i class=\"ap-spk\" style=\"left:583px;top:790px;--s:42px;--d:2.3s;--t:2.5s\"></i><i class=\"ap-spk\" style=\"left:669px;top:828px;--s:30px;--d:1.9s;--t:2.8s\"></i><i class=\"ap-spk\" style=\"left:355px;top:630px;--s:22px;--d:1.8s;--t:2.6s\"></i><i class=\"ap-spk\" style=\"left:694px;top:858px;--s:42px;--d:2.4s;--t:2.4s\"></i><i class=\"ap-spk\" style=\"left:523px;top:754px;--s:28px;--d:2.7s;--t:3.4s\"></i><i class=\"ap-spk\" style=\"left:660px;top:585px;--s:40px;--d:1.6s;--t:3.2s\"></i>\n<div class=\"ap-ch\"><i class=\"ap-ld\"></i><i class=\"ap-cbd\"></i><i class=\"ap-lk\"></i></div><div class=\"ap-ic\"><img src=\"img/appicon.png\" alt=\"\"></div>\n<div class=\"ap-tt\"><b>Migii TOEIC</b><span>Luyện thi TOEIC trên điện thoại</span><div class=\"ap-bd\"><img src=\"img/appstore.svg\" alt=\"App Store\"><img src=\"img/googleplay.svg\" alt=\"Google Play\"></div></div></div>";
 exports.trHtml = () => `<div class="skintr"><i class="sb-surge"></i>${rbub()}<i class="sb-dv"><i><img src="img/ninja-luot.webp" alt=""><b class="sb-coll"></b><b class="sb-helm"></b><b class="sb-valve"></b>${range(5, (i) => `<b class="sb-air" style="--s:${18 + i * 6}px;--x:${-30 - i * 22}px;--t:-${(i * .18).toFixed(2)}s"></b>`)}</i></i>${APP_CHEST}</div>`;
 
 // ================= CHUYỂN SANG MÀN VỀ ĐÍCH (người dùng đặt 04/12/2026): bỏ tia sáng xoay của màn chuyển chung (#boost), thay bằng NÚI LỬA PHUN TRÀO

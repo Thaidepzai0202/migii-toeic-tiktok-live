@@ -67,7 +67,8 @@ lúc lưu thì theo cờ. Đừng ghi `SKIN` vào `.env` khi chạy nhiều kên
 - **App trong chuyển cảnh** (người dùng chốt 07/12/2026: "spam người dùng một cách dịu dàng nhất", khuyên tải app; chọn từ 10 bản ở
   `design/out/man-chuyen-10.html`): Bầu trời = phi cơ kéo băng rôn có biểu tượng app, tên Migii TOEIC, câu giới thiệu, nút Tải app; Đại dương = rương
   báu mở ra app (biểu tượng app nổi lên, tên app, nút App Store / Google Play). Chuyển cảnh vì thế dài 4,2 / 4,6 giây (che kín ~1,8 giây cho kịp đọc);
-  câu đầu mỗi lượt cho đồng hồ đứng thêm chừng đó (`trWait` trong `setPhase`, server.js). CSS khối app phải bọc trong `.skintr` (game có lớp `.ic`, `.tx`…).
+  câu đầu mỗi lượt cho đồng hồ đứng thêm chừng đó (`trWait` trong `setPhase`, server.js). Lớp của khối app đặt tiền tố `ap-` và CSS bọc trong `.skintr`: game có sẵn `.pl`, `.ic`, `.tx`, `.dl`…, bọc rồi mà
+  trùng tên thì luật của game vẫn thêm thuộc tính (07/12/2026 `.pl` của Word có `left` kéo phi cơ băng rôn lệch khỏi giữa màn).
 - **Chuyển sang màn về đích** (người dùng đặt 04/12/2026, thay màn chuyển chung `#boost` khi có bộ giao diện), dài **gấp đôi** chuyển cảnh thường:
   Bầu trời = mây ùa vào rồi đen lại, ngả xanh thành mây giông (mưa, chớp, sét); Đại dương = núi lửa phun trào, **không** tia sáng xoay phía sau,
   dung nham dâng che màn. `skinFinHold` (public/index.html) giữ màn cũ tới lúc che kín; `boostFx` chỉ điền chữ. Đồng hồ câu về đích đứng ít nhất
