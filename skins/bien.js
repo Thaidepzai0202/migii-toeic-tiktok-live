@@ -344,3 +344,88 @@ ${range(30, (i) => `<i class="sb-fb" style="--x:${Math.round(rnd(i, 3) * 1100 - 
 <i class="sb-flava">${range(16, (i) => `<b style="left:${Math.round(rnd(i, 23) * 1080)}px;top:${Math.round(80 + rnd(i, 25) * 1900)}px;--s:${Math.round(30 + rnd(i, 27) * 60)}px;--d:${(.9 + rnd(i, 29) * .9).toFixed(2)}s;--t:${(rnd(i, 31) * 1.5).toFixed(2)}s"></b>`)}</i>
 ${range(20, (i) => `<i class="sb-fe" style="left:${Math.round(rnd(i, 13) * 1080)}px;--s:${Math.round(5 + rnd(i, 15) * 9)}px;--x:${Math.round(rnd(i, 17) * 160 - 80)}px;--d:${(1.6 + rnd(i, 19) * 1.4).toFixed(2)}s;--t:${(3.1 + rnd(i, 21) * 1.6).toFixed(2)}s"></i>`)}
 <b class="sb-fin-t">VỀ ĐÍCH</b><b class="sb-fin-s">Câu cuối · mọi điểm <em class="two">×2</em></b></div>`;
+
+// ================= MÀN CẢM ƠN CUỐI PHIÊN (#outro): người dùng chốt 07/12/2026 bản "Rương báu" (design/src/man_ket/b2.js, trang so sánh
+// design/out/man-ket-10.html) nhưng **1 2 3 thay bằng hình vỏ sò** (người dùng yêu cầu): rương gỗ viền vàng mở nắp, ánh vàng toả lên, xu vàng văng ra,
+// ba vỏ sò có ngọc mang số hạng bay ra rồi đung đưa (kèm biển tên), tên người tặng quà trên hạt ngọc trai, số liệu trên ba viên ngọc, chữ cảm ơn ánh vàng.
+// Trang game đổ dữ liệu vào các móc o-* (fillSkinOutro trong public/index.html): [data-r] (.o-name, .o-score) · .o-gifts · .o-stat[data-k] · .o-next.
+// Lớp gốc có nogift khi không ai tặng quà. Mọi hiệu ứng vào màn trễ thêm --o0 để chuyển cảnh bong bóng tan xong mới chạy.
+const SO_SHELL = [[1, 540, 498, 236, 1.5, '#ffd9a8', '#ffc078'], [2, 228, 566, 190, 1.7, '#eef4f7', '#c9d6df'], [3, 852, 566, 190, 1.9, '#ffc9c0', '#f6a596']]; // [hạng, tâm x, trên, rộng, giây, màu sò]
+const SO_MEDAL = ['radial-gradient(circle at 35% 30%,#fff6c8,#f1c232 55%,#b8860b)', 'radial-gradient(circle at 35% 30%,#fff,#cfd8de 55%,#8a9ba8)', 'radial-gradient(circle at 35% 30%,#ffe6d0,#e5a877 55%,#a8693a)'];
+exports.outroCss = `
+#skOutro .so{position:absolute;inset:0;--o0:1s;font-family:"Avenir Next","Be Vietnam Pro",-apple-system,"Segoe UI",sans-serif;color:#0f4f46;line-height:1.25}
+#skOutro .so i,#skOutro .so em{font-style:normal}
+#skOutro .so-in{animation:soIn .8s cubic-bezier(.2,.9,.3,1.15) calc(var(--o0) + var(--t,0s)) both}
+@keyframes soIn{from{opacity:0;transform:translateY(46px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes soPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+#skOutro .so-dim{position:absolute;inset:0;background:radial-gradient(70% 40% at 50% 52%,rgba(255,210,90,.28),transparent 70%),linear-gradient(180deg,rgba(3,40,45,.35),rgba(3,40,45,.1) 40%,rgba(3,40,45,.4));animation:soIn .8s var(--o0) both}
+#skOutro .so-ttl{position:absolute;left:0;right:0;top:276px;text-align:center;z-index:8}
+#skOutro .so-h1{font-family:'Migii Serif',serif;font-size:106px;line-height:1.04;color:transparent;background:linear-gradient(120deg,#8a6508 0%,#d9a520 20%,#fff1a8 34%,#e3b62c 50%,#9a7209 66%,#ffe07a 82%,#c9971a 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 5px 0 #0a4f55) drop-shadow(0 0 18px rgba(255,210,90,.55));animation:soIn .8s calc(var(--o0) + .1s) both,soFoil 3.6s linear calc(var(--o0) + 1s) infinite}
+@keyframes soFoil{from{background-position:240% 0}to{background-position:0 0}}
+#skOutro .so-h2{font-size:46px;font-weight:800;color:#fff;margin-top:2px;text-shadow:0 4px 0 rgba(10,79,85,.6)}
+#skOutro .so-p{display:inline-block;margin-top:10px;font-size:26px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);border-radius:40px;padding:6px 24px}
+/* rương */
+#skOutro .so-ch{position:absolute;left:340px;top:884px;width:400px;height:176px;z-index:7;perspective:900px;animation:soIn .8s calc(var(--o0) + .3s) both}
+#skOutro .so-ch .bd{position:absolute;inset:0;border-radius:14px 14px 22px 22px;background:linear-gradient(90deg,transparent 0 12%,#e3b62c 12% 16%,transparent 16% 84%,#e3b62c 84% 88%,transparent 88%),repeating-linear-gradient(180deg,#8a5a2b 0 38px,#6b421c 38px 42px),#8a5a2b;box-shadow:inset 0 -14px 20px rgba(0,0,0,.35),0 20px 30px rgba(3,30,34,.5),0 0 0 5px #c9971a}
+#skOutro .so-ch .lk{position:absolute;left:50%;top:22px;width:56px;height:66px;margin-left:-28px;border-radius:10px 10px 22px 22px;background:linear-gradient(180deg,#fff1a8,#e3b62c 50%,#9a7209);box-shadow:0 4px 8px rgba(0,0,0,.35)}
+#skOutro .so-ch .lk::after{content:'';position:absolute;left:50%;top:22px;width:14px;height:24px;margin-left:-7px;border-radius:7px 7px 3px 3px;background:#3a2408}
+#skOutro .so-ch .ld{position:absolute;left:-6px;right:-6px;top:-78px;height:84px;border-radius:120px 120px 10px 10px / 70px 70px 10px 10px;transform-origin:50% 100%;
+  background:linear-gradient(90deg,transparent 0 12%,#e3b62c 12% 16%,transparent 16% 84%,#e3b62c 84% 88%,transparent 88%),linear-gradient(180deg,#a36f3c,#6b421c);box-shadow:0 0 0 5px #c9971a,inset 0 10px 16px rgba(255,255,255,.18);
+  animation:soLid .9s cubic-bezier(.3,1.5,.5,1) calc(var(--o0) + 1s) both}
+@keyframes soLid{from{transform:rotateX(0)}to{transform:rotateX(-118deg)}}
+#skOutro .so-ch .gd{position:absolute;left:24px;right:24px;top:-26px;height:48px;border-radius:50%;background:radial-gradient(60% 70% at 50% 40%,#fff6c8,#f1c232 50%,#b8860b);box-shadow:0 0 50px 20px rgba(255,210,90,.6);animation:soIn .6s calc(var(--o0) + 1.2s) both}
+#skOutro .so-beam{position:absolute;left:300px;top:380px;width:480px;height:540px;z-index:6;background:linear-gradient(0deg,rgba(255,225,120,.85),rgba(255,225,120,.25) 50%,transparent);clip-path:polygon(32% 100%,68% 100%,100% 0,0 0);opacity:0;animation:soBeam 1s ease-out calc(var(--o0) + 1.2s) forwards,soFlick 2.2s ease-in-out calc(var(--o0) + 2.2s) infinite alternate}
+@keyframes soBeam{to{opacity:.75}}
+@keyframes soFlick{from{opacity:.55}to{opacity:.85}}
+#skOutro .so-spk{position:absolute;width:var(--s);height:var(--s);background:#fff3b0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);z-index:7;opacity:0;animation:soSpk var(--d) ease-in-out calc(var(--o0) + var(--t)) infinite}
+@keyframes soSpk{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+/* xu nhỏ văng ra khỏi rương */
+#skOutro .so-cn{position:absolute;left:540px;top:880px;z-index:7;opacity:0;animation:soCx var(--d) linear calc(var(--o0) + var(--t)) both}
+#skOutro .so-cn b{display:block;width:var(--s);height:calc(var(--s)*.9);margin:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#f1c232 55%,#b8860b);box-shadow:0 0 10px rgba(255,210,90,.8);animation:soCy var(--d) linear calc(var(--o0) + var(--t)) both,soFlip .4s linear infinite}
+@keyframes soCx{0%{transform:translateX(0);opacity:1}90%{opacity:1}100%{transform:translateX(var(--x));opacity:0}}
+@keyframes soCy{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}45%{transform:translateY(var(--y));animation-timing-function:cubic-bezier(.6,0,.9,.5)}100%{transform:translateY(300px)}}
+@keyframes soFlip{50%{scale:.25 1}}
+/* ba vỏ sò mang hạng 1 2 3 bay ra khỏi rương */
+#skOutro .so-sh{position:absolute;width:var(--w);margin-left:calc(var(--w)/-2);text-align:center;z-index:8;animation:soOut 1.1s cubic-bezier(.2,.9,.3,1.2) calc(var(--o0) + var(--t)) both}
+#skOutro .so-sh.so-empty{visibility:hidden}
+@keyframes soOut{from{opacity:0;transform:translate(calc(540px - var(--x)),calc(880px - var(--y))) scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}
+#skOutro .so-shell{position:relative;width:var(--w);height:calc(var(--w)*.74);margin:0 auto;animation:soRock 2.6s ease-in-out calc(var(--o0) + var(--t) + 1.1s) infinite alternate}
+@keyframes soRock{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-8px)}}
+#skOutro .so-shell::before{content:'';position:absolute;inset:0;border-radius:50% 50% 14% 14% / 80% 80% 20% 20%;
+  background:radial-gradient(60% 50% at 40% 30%,rgba(255,255,255,.75),transparent 70%),repeating-conic-gradient(from -90deg at 50% 100%,var(--a) 0 9deg,var(--b) 9deg 18deg);box-shadow:0 0 34px rgba(255,220,140,.5),0 14px 24px rgba(3,30,34,.4)}
+#skOutro .so-shell::after{content:'';position:absolute;left:50%;bottom:-14px;width:34%;height:22%;margin-left:-17%;border-radius:40% 40% 50% 50%;background:repeating-linear-gradient(90deg,var(--b) 0 8px,var(--a) 8px 14px);box-shadow:0 4px 8px rgba(3,30,34,.3)}
+#skOutro .so-shell em{position:absolute;left:50%;top:44%;width:calc(var(--w)*.36);height:calc(var(--w)*.36);margin:calc(var(--w)*-.18);border-radius:50%;z-index:1;display:grid;place-items:center;background:var(--mg);font-family:'Migii Serif',serif;font-size:calc(var(--w)*.21);color:#fff;
+  box-shadow:0 0 0 5px rgba(255,255,255,.9),0 0 24px rgba(255,240,200,.9),0 6px 12px rgba(0,0,0,.25);text-shadow:0 3px 0 rgba(0,0,0,.25);animation:soPearl 1.8s ease-in-out infinite alternate}
+@keyframes soPearl{to{box-shadow:0 0 0 5px rgba(255,255,255,.9),0 0 40px rgba(255,240,200,1),0 6px 12px rgba(0,0,0,.25)}}
+#skOutro .so-rb{display:inline-block;margin-top:22px;padding:6px 22px 8px;border-radius:14px;background:#0f4f46;box-shadow:0 0 0 3px #e3b62c,0 8px 14px rgba(3,30,34,.4);max-width:300px}
+#skOutro .so-rb b{display:block;font-size:31px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#skOutro .so-rb > span{font-size:23px;font-weight:700;color:#ffe07a}
+/* ngọc trai mang tên người tặng quà */
+#skOutro .so-gh{position:absolute;left:0;right:0;top:1086px;text-align:center;font-size:30px;font-weight:800;color:#ffe07a;text-shadow:0 3px 0 rgba(10,79,85,.6);z-index:8}
+#skOutro .so-gh .b{display:none}#skOutro .nogift .so-gh .a{display:none}#skOutro .nogift .so-gh .b{display:inline}#skOutro .nogift .so-gh{top:1150px;font-size:36px}
+#skOutro .so-prl{position:absolute;left:46px;right:46px;top:1136px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;z-index:8}
+#skOutro .so-prl.many{gap:10px}#skOutro .so-prl.many span{font-size:23px;padding:5px 18px}
+#skOutro .so-prl span{position:relative;overflow:hidden;font-size:26px;font-weight:800;color:#0f4f46;border-radius:30px;padding:7px 24px;max-width:300px;white-space:nowrap;text-overflow:ellipsis;background:radial-gradient(80% 120% at 30% 20%,#fff,#f3ecff 40%,#d9f5ef 75%,#c3e6f5);box-shadow:inset 0 -4px 8px rgba(0,80,80,.15),0 6px 12px rgba(3,30,34,.3);animation:soPop .6s cubic-bezier(.3,1.7,.5,1) calc(var(--o0) + 2.6s + var(--i)*.12s) both}
+#skOutro .so-prl span::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);animation:soSh 3s ease-in-out calc(var(--i)*.3s + 4s) infinite}
+@keyframes soSh{0%,60%{transform:translateX(-60px) skewX(-18deg)}100%{transform:translateX(260px) skewX(-18deg)}}
+#skOutro .nogift .so-prl{display:none}
+/* ba viên ngọc mang số liệu */
+#skOutro .so-stats{position:absolute;left:56px;right:56px;top:1270px;display:flex;justify-content:space-between;z-index:8}
+#skOutro .so-gem{position:relative;width:304px;height:144px;border-radius:30px;text-align:center;padding-top:62px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:soIn .8s calc(var(--o0) + var(--t)) both}
+#skOutro .so-gem i{position:absolute;left:50%;top:-30px;width:76px;height:76px;margin-left:-38px;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);background:linear-gradient(135deg,#fff 0,var(--c) 40%,var(--d) 100%);filter:drop-shadow(0 0 12px var(--c));animation:soGem 2s ease-in-out infinite alternate}
+@keyframes soGem{to{transform:translateY(-6px) rotate(8deg)}}
+#skOutro .so-gem b{display:block;font-size:50px;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(10,79,85,.5);font-variant-numeric:tabular-nums}#skOutro .so-gem span{font-size:22px;font-weight:700;color:#e6fffa}
+#skOutro .so-cta{position:absolute;left:56px;right:56px;top:1440px;height:150px;background:rgba(255,255,255,.95);border-radius:40px;display:flex;align-items:center;gap:24px;padding:0 30px;box-shadow:0 0 0 3px #e3b62c,0 14px 30px rgba(3,50,54,.35);z-index:8}
+#skOutro .so-cta img{width:94px;height:94px;border-radius:24px;flex:none}
+#skOutro .so-t1{font-size:38px;font-weight:800;color:#0f4f46}#skOutro .so-t1 b{color:#b8860b}#skOutro .so-t2{font-size:24px;color:#506762;margin-top:4px}#skOutro .so-t2 b{color:#1c7a6c}
+`;
+exports.outroHtml = () => `<div class="so"><i class="so-dim"></i><i class="so-beam"></i>
+${range(16, (i) => `<i class="so-spk" style="left:${Math.round(260 + rnd(i, 2) * 560)}px;top:${Math.round(420 + rnd(i, 4) * 520)}px;--s:${Math.round(18 + rnd(i, 6) * 30)}px;--d:${(1.6 + rnd(i, 8) * 2).toFixed(1)}s;--t:${(1.4 + rnd(i, 3) * 3).toFixed(1)}s"></i>`)}
+<div class="so-ttl"><div class="so-h1">Cảm ơn mọi người!</div><div class="so-h2 so-in" style="--t:.5s">đã chơi cùng Migii TOEIC</div><div class="so-p so-in" style="--t:.8s">Phiên live hôm nay đến đây là hết rồi</div></div>
+<div class="so-ch"><i class="ld"></i><i class="gd"></i><i class="bd"></i><i class="lk"></i></div>
+${range(22, (i) => `<i class="so-cn" style="--x:${Math.round(rnd(i, 3) * 900 - 450)}px;--y:-${Math.round(260 + rnd(i, 5) * 420)}px;--s:${Math.round(22 + rnd(i, 7) * 22)}px;--d:${(1.3 + rnd(i, 9) * .6).toFixed(2)}s;--t:${(1.2 + rnd(i, 11) * .9).toFixed(2)}s"><b></b></i>`)}
+${SO_SHELL.map(([r, x, y, w, t, a, b]) => `<div class="so-sh" data-r="${r}" style="left:${x}px;top:${y}px;--x:${x}px;--y:${y}px;--w:${w}px;--t:${t}s;--a:${a};--b:${b};--mg:${SO_MEDAL[r - 1]}"><div class="so-shell"><em>${r}</em></div><div class="so-rb"><b class="o-name"></b><span><span class="o-score"></span> điểm</span></div></div>`).join('')}
+<div class="so-gh so-in" style="--t:2.4s"><span class="a">💝 Cảm ơn những bạn đã tặng quà</span><span class="b">💙 Cảm ơn mọi người đã xem và bình luận!</span></div>
+<div class="so-prl o-gifts"></div>
+<div class="so-stats">${[['rounds', 'câu đã chơi', '#5ef0c8', '#0f8a6a'], ['players', 'người chơi', '#6ab8ff', '#1d5fb8'], ['correct', 'lượt trả lời đúng', '#d48cff', '#7a2fb8']].map(([k, l, c, d], i) => `<div class="so-gem" style="--t:${(3.1 + i * .15).toFixed(2)}s;--c:${c};--d:${d}"><i></i><b class="o-stat" data-k="${k}" data-t="${(4.3 + i * .15).toFixed(2)}">0</b><span>${l}</span></div>`).join('')}</div>
+<div class="so-cta so-in" style="--t:3.6s"><img src="img/appicon.png" alt=""><div><div class="so-t1 o-next"></div><div class="so-t2">Ôn lại các từ hôm nay trong app <b>Migii TOEIC</b> · Follow kênh để không lỡ phiên sau</div></div></div>
+</div>`;

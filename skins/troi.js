@@ -259,3 +259,81 @@ exports.finHtml = () => `<div class="skinfin"><i class="sb-fveil"></i>${tcloud()
 <i class="sb-fbolt b" style="left:760px;top:1380px;width:150px;height:520px;transform:scaleX(-1)">${BOLT}</i><i class="sb-fbolt b" style="left:120px;top:1450px;width:130px;height:460px">${BOLT}</i>
 <i class="sb-fnj"><img src="img/ninja-luot.webp" alt=""><b></b></i>
 <b class="sb-fin-t">VỀ ĐÍCH</b><b class="sb-fin-s">Câu cuối · mọi điểm <em class="two">×2</em></b></div>`;
+
+// ================= MÀN CẢM ƠN CUỐI PHIÊN (#outro): người dùng chốt 07/12/2026 bản "Chữ viết bằng khói" (design/src/man_ket/t2.js, trang so sánh
+// design/out/man-ket-10.html): phi cơ bay ngang viết chữ "Cảm ơn!" bằng khói, Top 3 đứng trên bục mây ba tầng, Ninja nhảy mừng, tên người tặng quà trên
+// bóng bay, số liệu trong thẻ kính, thẻ cuối hẹn gặp lại + mời tải app. Trang game đổ dữ liệu vào các móc o-* (fillSkinOutro trong public/index.html):
+//   [data-r] (khối của hạng r: .o-name, .o-score, .o-init) · .o-gifts (tên người tặng quà, lớp many khi > 6) · .o-stat[data-k] · .o-next.
+// Lớp gốc có nogift khi không ai tặng quà. Mọi hiệu ứng vào màn trễ thêm --o0 để chuyển cảnh mây tan xong mới chạy.
+const SO_PLANE = '<svg viewBox="0 0 64 48"><path d="M2 22L62 2 40 46 28 30z" fill="#fff"/><path d="M28 30L62 2 22 26z" fill="#d6e9fb"/><path d="M28 30l-2 14 8-8z" fill="#b5d5f5"/></svg>';
+const SO_TIER = [[2, 262, 268, 150, .9], [1, 516, 300, 214, .7], [3, 800, 262, 110, 1.1]]; // [hạng, trái, rộng, cao bục, giây hiện]
+exports.outroCss = `
+#skOutro .so{position:absolute;inset:0;--o0:.9s;font-family:"Avenir Next","Be Vietnam Pro",-apple-system,"Segoe UI",sans-serif;color:#0f2238;line-height:1.25}
+#skOutro .so i,#skOutro .so em{font-style:normal}
+#skOutro .so-in{animation:soIn .8s cubic-bezier(.2,.9,.3,1.15) calc(var(--o0) + var(--t,0s)) both}
+@keyframes soIn{from{opacity:0;transform:translateY(46px) scale(.96)}to{opacity:1;transform:none}}
+#skOutro .so-sky{position:absolute;left:0;top:262px;width:1080px;height:300px;z-index:8;overflow:visible}
+#skOutro .so-sky text{font-family:'Dancing Script',cursive;font-weight:700;font-size:236px}
+#skOutro .so-sky .st{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2600;stroke-dashoffset:2600;animation:soDraw 2.6s cubic-bezier(.45,0,.55,1) calc(var(--o0) + .3s) forwards}
+#skOutro .so-sky .fl{fill:#fff;opacity:0;filter:url(#soSmoke);animation:soFill 1.2s ease-out calc(var(--o0) + 2.4s) forwards}
+@keyframes soDraw{to{stroke-dashoffset:0}}
+@keyframes soFill{to{opacity:1}}
+#skOutro .so-sky .halo{fill:#fff;opacity:0;filter:blur(18px);animation:soHalo 6s ease-in-out calc(var(--o0) + 2.6s) infinite}
+@keyframes soHalo{0%,100%{opacity:.25}50%{opacity:.5}}
+#skOutro .so-wr{position:absolute;left:0;top:446px;width:96px;height:72px;z-index:9;filter:drop-shadow(0 8px 10px rgba(13,60,120,.3));animation:soFly 3.4s cubic-bezier(.45,0,.55,1) calc(var(--o0) + .3s) both}
+#skOutro .so-wr svg{display:block;width:100%;height:100%}
+@keyframes soFly{0%{transform:translate(90px,-40px) rotate(-8deg)}20%{transform:translate(300px,-150px) rotate(-14deg)}40%{transform:translate(470px,-30px) rotate(12deg)}62%{transform:translate(680px,-110px) rotate(-10deg)}76%{transform:translate(900px,-60px) rotate(4deg)}100%{transform:translate(1250px,-360px) rotate(-24deg)}}
+#skOutro .so-sub{position:absolute;left:0;right:0;top:556px;text-align:center;color:#fff;z-index:8}
+#skOutro .so-h2{font-size:52px;font-weight:800;text-shadow:0 4px 0 rgba(21,101,192,.7),0 10px 24px rgba(13,60,120,.35)}#skOutro .so-h2 b{color:#fff8c2}
+#skOutro .so-p{display:inline-block;margin-top:10px;font-size:27px;font-weight:700;color:#0d3c78;background:rgba(255,255,255,.9);border-radius:40px;padding:7px 26px}
+/* bục mây */
+#skOutro .so-tier{position:absolute;top:calc(1046px - var(--h));width:var(--w);height:var(--h);z-index:7;animation:soUp .9s cubic-bezier(.2,.9,.3,1.2) calc(var(--o0) + var(--t)) both}
+#skOutro .so-tier.so-empty{visibility:hidden}
+@keyframes soUp{from{opacity:0;transform:translateY(120px) scale(.9)}to{opacity:1;transform:none}}
+#skOutro .so-bd{position:absolute;inset:0;background:linear-gradient(180deg,#fff 0,#eaf4ff 100%);border-radius:30px 30px 20px 20px;box-shadow:0 18px 34px rgba(13,60,120,.22)}
+#skOutro .so-bd::before,#skOutro .so-bd::after{content:'';position:absolute;top:-34px;width:96px;height:96px;border-radius:50%;background:#fff}
+#skOutro .so-bd::before{left:-10px;box-shadow:70px -18px 0 4px #fff,150px -6px 0 -6px #fff}#skOutro .so-bd::after{right:-14px;box-shadow:-60px -10px 0 -4px #fff}
+#skOutro .so-rkn{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:'Migii Serif',serif;font-size:64px;color:#d4e8fd;line-height:1}
+#skOutro .so-av{position:absolute;left:50%;bottom:calc(var(--h) + 4px);width:126px;height:126px;margin-left:-63px;border-radius:50%;display:grid;place-items:center;font-size:58px;font-weight:800;color:#fff;
+  background:linear-gradient(160deg,#3d9df2,#1565c0);box-shadow:0 0 0 8px var(--m),0 14px 24px rgba(13,60,120,.3);z-index:2;animation:soHop 2.4s cubic-bezier(.3,1.6,.5,1) calc(var(--o0) + var(--t) + 1s) infinite}
+@keyframes soHop{0%,70%,100%{transform:none}80%{transform:translateY(-22px)}}
+#skOutro .so-av em{position:absolute;right:-10px;top:-12px;width:52px;height:52px;border-radius:50%;background:var(--mg);display:grid;place-items:center;font-family:'Migii Serif',serif;font-size:30px;color:#fff;box-shadow:0 0 0 4px #fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#skOutro .so-r1 .so-av{width:150px;height:150px;margin-left:-75px;font-size:70px}
+#skOutro .so-nm{position:absolute;left:8px;right:8px;top:20px;text-align:center}
+#skOutro .so-nm b{display:block;font-size:32px;color:#0d3c78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#skOutro .so-nm > span{font-size:24px;font-weight:700;color:#1565c0}
+#skOutro .so-nj{position:absolute;left:14px;top:740px;width:250px;height:300px;z-index:8;background:url(img/ninja-nhay.png) center bottom/contain no-repeat;transform-origin:50% 100%;animation:soIn .8s calc(var(--o0) + .9s) both,soDance .9s ease-in-out calc(var(--o0) + 1.7s) infinite alternate}
+@keyframes soDance{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-14px)}}
+/* bóng bay mang tên người tặng quà; không ai tặng quà thì chỉ còn lời cảm ơn người xem */
+#skOutro .so-gh{position:absolute;left:0;right:0;top:1066px;text-align:center;font-size:31px;font-weight:800;color:#fff;text-shadow:0 3px 0 rgba(21,101,192,.7),0 8px 20px rgba(13,60,120,.35);z-index:8}
+#skOutro .so-gh .b{display:none}#skOutro .nogift .so-gh .a{display:none}#skOutro .nogift .so-gh .b{display:inline}
+#skOutro .nogift .so-gh{top:1130px;font-size:36px}
+#skOutro .so-bal{position:absolute;left:30px;right:30px;top:1116px;display:flex;justify-content:space-around;z-index:8}
+#skOutro .so-bal span{position:relative;display:grid;place-items:center;width:156px;height:120px;border-radius:50% 50% 48% 48% / 56% 56% 44% 44%;font-size:25px;font-weight:800;color:#0d3c78;text-align:center;line-height:1.1;padding:0 8px;overflow-wrap:anywhere;
+  background:radial-gradient(55% 45% at 32% 26%,rgba(255,255,255,.95),transparent 70%),var(--c);box-shadow:inset -10px -12px 20px rgba(13,60,120,.2);animation:soPop .6s cubic-bezier(.3,1.7,.5,1) calc(var(--o0) + 2s + var(--i)*.12s) both,soBal calc(2.2s + var(--i)*.3s) ease-in-out calc(var(--o0) + 2.6s + var(--i)*.12s) infinite alternate}
+#skOutro .so-bal span.lg{font-size:20px}#skOutro .so-bal span.xl{font-size:16px}
+#skOutro .so-bal.many span{width:120px;height:104px;font-size:21px}#skOutro .so-bal.many span.lg{font-size:17px}#skOutro .so-bal.many span.xl{font-size:14px}
+#skOutro .so-bal span::before{content:'';position:absolute;left:50%;bottom:-12px;margin-left:-9px;border:9px solid transparent;border-bottom:12px solid var(--c);transform:rotate(180deg)}
+#skOutro .so-bal span::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:58px;margin-top:10px;background:rgba(255,255,255,.85)}
+#skOutro .so-bal span:nth-child(3n+1){--c:#fff}#skOutro .so-bal span:nth-child(3n+2){--c:#b5d5f5}#skOutro .so-bal span:nth-child(3n){--c:#d4e8fd}
+#skOutro .nogift .so-bal{display:none}
+@keyframes soPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes soBal{from{transform:translateY(-8px) rotate(-4deg)}to{transform:translateY(8px) rotate(4deg)}}
+#skOutro .so-stats{position:absolute;left:56px;right:56px;top:1288px;height:126px;display:flex;align-items:center;background:rgba(255,255,255,.9);border-radius:36px;box-shadow:0 0 0 3px #fff,0 16px 34px rgba(13,60,120,.2);z-index:8}
+#skOutro .so-stats > div{flex:1;text-align:center}#skOutro .so-stats > div + div{border-left:2px solid #d4e8fd}
+#skOutro .so-stats b{display:block;font-size:54px;line-height:1.05;color:#1565c0;font-variant-numeric:tabular-nums}#skOutro .so-stats span{font-size:23px;font-weight:700;color:#4b6482}
+#skOutro .so-cta{position:absolute;left:56px;right:56px;top:1440px;height:150px;background:#fff;border-radius:40px;display:flex;align-items:center;gap:24px;padding:0 30px;box-shadow:0 14px 30px rgba(13,60,120,.2);z-index:8}
+#skOutro .so-cta img{width:94px;height:94px;border-radius:24px;flex:none}
+#skOutro .so-t1{font-size:38px;font-weight:800;color:#0d3c78}#skOutro .so-t1 b{color:#1565c0}#skOutro .so-t2{font-size:24px;color:#4b6482;margin-top:4px}#skOutro .so-t2 b{color:#1565c0}
+`;
+exports.outroHtml = () => `<div class="so">
+<svg class="so-sky" viewBox="0 0 1080 300"><defs><filter id="soSmoke" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="10"/><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+<text class="halo" x="540" y="220" text-anchor="middle">Cảm ơn!</text><text class="fl" x="540" y="220" text-anchor="middle">Cảm ơn!</text><text class="st" x="540" y="220" text-anchor="middle">Cảm ơn!</text></svg>
+<i class="so-wr">${SO_PLANE}</i>
+<div class="so-sub"><div class="so-h2 so-in" style="--t:2.6s">mọi người đã chơi cùng <b>Migii TOEIC!</b></div><div class="so-p so-in" style="--t:2.9s">Phiên live hôm nay đến đây là hết rồi</div></div>
+<div class="so-nj"></div>
+${SO_TIER.map(([r, l, w, h, t]) => `<div class="so-tier so-r${r}" data-r="${r}" style="left:${l}px;--w:${w}px;--h:${h}px;--t:${t}s;--m:${['#f1c232', '#cfd8de', '#e5a877'][r - 1]};--mg:${['radial-gradient(circle at 35% 30%,#fff6c8,#f1c232 55%,#b8860b)', 'radial-gradient(circle at 35% 30%,#fff,#cfd8de 55%,#8a9ba8)', 'radial-gradient(circle at 35% 30%,#ffe6d0,#e5a877 55%,#a8693a)'][r - 1]}"><i class="so-bd"></i><div class="so-av"><span class="o-init"></span><em>${r}</em></div><div class="so-nm"><b class="o-name"></b><span><span class="o-score"></span> điểm</span></div>${h > 140 ? `<i class="so-rkn">${r}</i>` : ''}</div>`).join('')}
+<div class="so-gh so-in" style="--t:1.8s"><span class="a">💝 Cảm ơn những bạn đã tặng quà</span><span class="b">💙 Cảm ơn mọi người đã xem và bình luận!</span></div>
+<div class="so-bal o-gifts"></div>
+<div class="so-stats so-in" style="--t:3.1s"><div><b class="o-stat" data-k="rounds" data-t="4.2">0</b><span>câu đã chơi</span></div><div><b class="o-stat" data-k="players" data-t="4.35">0</b><span>người chơi</span></div><div><b class="o-stat" data-k="correct" data-t="4.5">0</b><span>lượt trả lời đúng</span></div></div>
+<div class="so-cta so-in" style="--t:3.4s"><img src="img/appicon.png" alt=""><div><div class="so-t1 o-next"></div><div class="so-t2">Ôn lại các từ hôm nay trong app <b>Migii TOEIC</b> · Follow kênh để không lỡ phiên sau</div></div></div>
+</div>`;

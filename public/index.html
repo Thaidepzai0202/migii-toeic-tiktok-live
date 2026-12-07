@@ -13,7 +13,7 @@
 <!-- Giao diện sáng theo design system (public/theme-light.css); không còn bản tối -->
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&family=Playfair+Display:ital,wght@1,900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   /* Migii Serif (SIL OFL 1.1, fonts/OFL-MigiiSerif.txt) — chỉ cho tiêu đề lớn, theo design system Migii.
      Chữ thường dùng Be Vietnam Pro: SVN-Avo của app chưa xác nhận bản quyền dùng trên web (CAN-CUNG-CAP.md). */
@@ -1029,13 +1029,19 @@ function applySkin(id) {
     // bỏ các lần giữ màn của chuyển cảnh bộ cũ (nếu đang chạy dở)
     clearTimeout(skinHold.t); skinHold.t = 0; skinHold.pass = false;
     clearTimeout(skinFinHold.t); skinFinHold.t = 0; skinFinHold.pass = false;
-    skinTr = skinFin = null;
+    skinTr = skinFin = skinOutro = null;
+    // màn cảm ơn đang hiện thì dựng lại theo bộ mới (renderOutro thấy #outro chưa "on" sẽ dựng từ đầu)
+    const sk = $('skOutro');
+    if (sk) { sk.classList.remove('on'); sk.innerHTML = ''; }
+    if (state?.phase === 'outro') $('outro').classList.remove('on');
     if (k.id) {
       document.documentElement.dataset.skin = k.id;
       document.head.insertAdjacentHTML('beforeend', `<style id="skinCss">${k.css}</style>`);
       $('stage').insertAdjacentHTML('afterbegin', k.bg);
       skinTr = k.tr;
       skinFin = k.fin;
+      skinOutro = k.outro || null;
+      if (skinOutro && !sk) $('outro').insertAdjacentHTML('afterend', '<div id="skOutro"></div>');
     } else delete document.documentElement.dataset.skin;
     if (state) render();
   }).catch(() => { if (ver === applySkin.v) skinNow = null; }); // lỗi mạng: lần state sau thử lại
@@ -1044,7 +1050,7 @@ if (SKIN_FIXED != null) applySkin(SKIN_FIXED);
 // Chuyển cảnh riêng của bộ giao diện (skins/*.js: lớp .skintr chạy khi có class .go; skinTr = { swap, total } ms). Khác Ninja lướt qua thường ngày:
 // màn CŨ đứng nguyên tới lúc lớp phủ che kín (swap) rồi mới dựng màn mới, nên render() bị hoãn trong khoảng đó. state vẫn cập nhật,
 // hết hoãn thì dựng theo state mới nhất. Trả về true = render() dừng lại, chưa dựng.
-let skinTr = null, skinFin = null;
+let skinTr = null, skinFin = null, skinOutro = null; // skinOutro = HTML màn cảm ơn của bộ giao diện (renderOutro, fillSkinOutro)
 // Màn chuyển sang VỀ ĐÍCH riêng của bộ giao diện (skins/*.js: lớp .skinfin, skinFin = { swap, total } ms), thay #boost (tia sáng xoay + Ninja đỏ).
 // Cùng cách với skinHold: màn chơi đang hiện đứng yên tới lúc lớp phủ che kín rồi mới dựng câu về đích; boostFx của từng game chỉ điền chữ.
 // Màn chơi có giao diện lửa "về đích" không (chỉ trong lúc hỏi và công bố):
@@ -1229,13 +1235,38 @@ setTimeout(() => {
 }, 800);
 
 // ---- render ----
+// Màn cảm ơn riêng của bộ giao diện (skins/*.js outroHtml, người dùng chốt 07/12/2026): khung #skOutro thay #outro, đổ dữ liệu vào các móc o-*:
+//   [data-r] = khối của hạng r (.o-name, .o-score, .o-init) · .o-gifts (tên người tặng quà, lớp many khi > 6) · .o-stat[data-k] (đếm từ 0 lên,
+//   data-t = giây bắt đầu) · .o-next (lời hẹn). Lớp nogift trên gốc khi không ai tặng quà. first = lần đầu hiện màn (chạy hiệu ứng, đếm số).
+function fillSkinOutro(root, s, first) {
+  root.firstElementChild?.classList.toggle('nogift', !s.gifters.length);
+  root.querySelectorAll('[data-r]').forEach((el) => {
+    const p = s.top[+el.dataset.r - 1];
+    el.classList.toggle('so-empty', !p);
+    if (!p) return;
+    el.querySelectorAll('.o-name').forEach((e) => { e.textContent = p.name; });
+    el.querySelectorAll('.o-score').forEach((e) => { e.textContent = p.score; });
+    el.querySelectorAll('.o-init').forEach((e) => { e.textContent = [...String(p.name || '?')][0].toUpperCase(); });
+  });
+  const g = root.querySelector('.o-gifts'), gk = s.gifters.map((x) => x.name).join('\n');
+  if (g && g.dataset.k !== gk) { g.dataset.k = gk; g.classList.toggle('many', s.gifters.length > 6); g.innerHTML = s.gifters.map((x, i) => { const L = [...String(x.name)].length; return `<span class="${L > 14 ? 'xl' : L > 9 ? 'lg' : ''}" style="--i:${i}">${esc(x.name)}</span>`; }).join(''); } // lg / xl: tên dài thì chữ nhỏ lại
+  root.querySelectorAll('.o-next').forEach((e) => { e.innerHTML = s.next ? `Hẹn gặp lại: <b>${esc(s.next)}</b>` : 'Hẹn gặp lại ở phiên sau nhé! 👋'; });
+  root.querySelectorAll('.o-stat').forEach((e) => {
+    const n = +s.stats[e.dataset.k] || 0;
+    if (!first) { if (!e._run) e.textContent = n.toLocaleString('vi-VN'); return; }
+    e._run = true;
+    const t0 = performance.now() + (+e.dataset.t || 0) * 1000;
+    (function step(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1400)); e.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString('vi-VN'); if (k < 1) requestAnimationFrame(step); else e._run = false; })(performance.now());
+  });
+}
 function renderOutro(s) {
-  const o = $('outro');
+  const o = $('outro'), sk = skinOutro && $('skOutro');
   if (!o.classList.contains('on')) {
     o.classList.add('on');
     confetti(90);
     speak(kb('ket_thuc'));
-  }
+    if (sk) { sk.innerHTML = skinOutro; sk.classList.add('on'); fillSkinOutro(sk, s, true); }
+  } else if (sk?.classList.contains('on')) fillSkinOutro(sk, s, false);
   // bục: hạng 2 · hạng 1 · hạng 3
   const order = [[1, 'p2', '🥈'], [0, 'p1', '🥇'], [2, 'p3', '🥉']];
   $('podium').innerHTML = s.top.length
@@ -1444,6 +1475,7 @@ function render() {
   raceUpdate(s);
   if (s.phase === 'outro') { $('breakScr').classList.remove('on'); $('podiumScr').classList.remove('on'); return renderOutro(s); }
   $('outro').classList.remove('on');
+  $('skOutro')?.classList.remove('on');
   const key = (s.game ? s.game.no + '.' + s.game.qNo : '') + s.phase + (s.q?.turnKey || ''); // Thế chữ: mỗi lượt đổi từ là một "câu" mới
   const changed = key !== lastPhaseKey;
   if (changed) lastPhaseKey = key;

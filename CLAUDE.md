@@ -69,6 +69,10 @@ lúc lưu thì theo cờ. Đừng ghi `SKIN` vào `.env` khi chạy nhiều kên
   dung nham dâng che màn. `skinFinHold` (public/index.html) giữ màn cũ tới lúc che kín; `boostFx` chỉ điền chữ. Đồng hồ câu về đích đứng ít nhất
   bằng màn chuyển (`finWait` trong server.js). Quay thử trong game thật: `node design/src/man_cho/quay_ve_dich.js` → video trên trang so sánh. Màn cũ đứng yên tới lúc bị che kín mới dựng màn mới
   (`skinHold` trong `public/index.html` hoãn `render()` theo `tr.swap`); đổi nhịp thì sửa cả keyframes lẫn `exports.tr` trong `skins/`.
+- **Màn cảm ơn cuối phiên** (người dùng chốt 07/12/2026 từ 10 bản ở `design/out/man-ket-10.html`): Bầu trời = "Chữ viết bằng khói" (phi cơ viết
+  "Cảm ơn!" bằng khói, Top 3 trên bục mây, tên người tặng quà trên bóng bay); Đại dương = "Rương báu" nhưng **hạng 1 2 3 là vỏ sò có ngọc** (không
+  dùng đồng xu). Nằm ở `outroCss` / `outroHtml` trong `skins/`, khung `#skOutro` thay `#outro`; trang game đổ dữ liệu vào các móc `o-*`
+  (`fillSkinOutro` trong `public/index.html`). Không ai tặng quà thì hiện "Cảm ơn mọi người đã xem và bình luận!". Font viết tay Dancing Script tải từ Google Fonts.
 - Các ý trên là người dùng đặt, đừng tự đổi. Bộ giao diện phủ lên CSS của game lúc server trả `/skin.json` (đổi bảng màu + lớp nền `.skinbg`
   + luật phủ), nên thêm khung mới hoặc sửa `theme-light.css` không phải dựng lại; nhưng **phải chụp xem cả hai bộ** (kể cả màn về đích).
   Class của lớp nền có tiền tố `sb-` (game đã có `.lb`, `.cone`…). Màn chờ / vinh danh / màn kết trong suốt khi có bộ giao diện, màn chơi nằm dưới được giấu đi.

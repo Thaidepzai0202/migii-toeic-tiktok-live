@@ -9,6 +9,7 @@
 //   bgCss, bg  lớp nền động chèn vào đầu #stage (.skinbg, và .skinfg phủ trước nếu có); class có tiền tố sb- để không đụng CSS của game
 //   css        luật phủ lên màn chơi, màn chờ, vinh danh, màn kết
 //   tr, trCss, trHtml  hiệu ứng chuyển cảnh riêng (lớp .skintr, chạy khi có class .go); tr = { swap, total } tính bằng ms, xem skinHold ở public/index.html
+//   outroCss, outroHtml  màn cảm ơn cuối phiên riêng (khung #skOutro thay #outro; trang game đổ dữ liệu vào các móc o-*, xem fillSkinOutro ở public/index.html)
 //   fin, finCss, finHtml  màn chuyển sang VỀ ĐÍCH riêng (lớp .skinfin, thay #boost); fin = { swap, total } ms, xem skinFinHold ở public/index.html;
 //              server.js cho đồng hồ câu về đích đứng ít nhất fin.total (finWait)
 // Màu đổi lúc server trả /skin.json (đọc CSS hiện tại của game), nên sửa CSS game xong không phải dựng lại gì.
@@ -45,6 +46,8 @@ function gameCss(t, css) {
 const COMMON = `
 html[data-skin] #stage.fly .wrap:not(.hunt) .bb{animation:skBb .5s ease-out var(--fly0,1.45s) backwards}
 @keyframes skBb{from{opacity:0;transform:scale(.92)}}
+#skOutro{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}#skOutro.on{display:block}
+html[data-skin] #stage:has(#skOutro.on) > #outro{visibility:hidden}
 html[data-skin] #stage:has(.scr.on) > :is(.wrap,#sky,#hsky,#embers),html[data-skin] #stage:has(#outro.on) > :is(.wrap,#sky,#hsky,#embers){visibility:hidden}
 `;
 const cache = new Map(); // id → { key, out }; key = thời điểm sửa các file nguồn, để sửa CSS lúc đang chạy thử là thấy ngay
@@ -56,7 +59,7 @@ function build(id) {
   const hit = cache.get(id);
   if (hit && hit.key === key) return hit.out;
   const inline = (fs.readFileSync(files[0], 'utf8').match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
-  const out = { id, name: t.name, css: gameCss(t, inline + '\n' + fs.readFileSync(files[1], 'utf8')) + COMMON + t.bgCss + t.css + (t.trCss || '') + (t.finCss || ''), bg: t.bg() + (t.trHtml ? t.trHtml() : '') + (t.finHtml ? t.finHtml() : ''), tr: t.tr || null, fin: t.fin || null };
+  const out = { id, name: t.name, css: gameCss(t, inline + '\n' + fs.readFileSync(files[1], 'utf8')) + COMMON + t.bgCss + t.css + (t.trCss || '') + (t.finCss || '') + (t.outroCss || ''), bg: t.bg() + (t.trHtml ? t.trHtml() : '') + (t.finHtml ? t.finHtml() : ''), tr: t.tr || null, fin: t.fin || null, outro: t.outroHtml ? t.outroHtml() : null };
   cache.set(id, { key, out });
   return out;
 }

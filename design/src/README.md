@@ -118,3 +118,19 @@ node design/src/man_cho_2.js        # → design/out/man-cho-2.html
   Bầu trời → giông bão: lớp `.sb-f` (mưa, gió, chớp, sét) + lớp phủ trước `.skinfg`, bảng màu lửa của game đổi sang xanh điện bằng `fireRgb`
   (chỉ áp lên các luật có `.fire`, `#embers`, `#boost`; vàng giữ làm màu sét). Đại dương → dung nham: giữ giao diện lửa sẵn có của game,
   nền thành đáy biển nứt dung nham (hồ dung nham, núi lửa ngầm, giọt nước hoá giọt dung nham).
+
+## 10 phương án màn cảm ơn cuối phiên (`man_ket_10.js`, 07/12/2026)
+
+Người dùng muốn đổi màn cảm ơn cuối phiên (`#outro`), xin 5 bản cho mỗi bộ giao diện để chọn.
+
+```bash
+node design/src/man_ket_10.js        # → design/out/man-ket-10.html
+```
+
+- `man_ket/t1…t5.js` = Bầu trời (khinh khí cầu, chữ viết bằng khói, sân bay, thư cảm ơn, đêm sao), `man_ket/b1…b5.js` = Đại dương
+  (thư trong chai, rương báu, cá voi, bong bóng tên, tàu ngầm). Mỗi bản một khung riêng (iframe) có nền động thật của bộ giao diện (`skins/`).
+- Ô "Hiện tại" là ảnh chụp game thật: `design/out/man-ket/hien-tai-<troi|bien>.png` (chụp lại khi màn đang dùng đổi).
+- Ảnh Ninja lấy từ `design/out/linh-vat/` (ảnh của app, ngoài git): bản nào được chốt thì chép ảnh đó vào `public/img/` khi port.
+  Bản 2 và 4 của Bầu trời dùng font viết tay Dancing Script (Google Fonts), game chưa tải font này.
+- **Đã chốt 07/12/2026:** Bầu trời bản 2 (Chữ viết bằng khói), Đại dương bản 2 (Rương báu) với hạng 1 2 3 đổi thành vỏ sò. Bản chạy thật nằm ở
+  `skins/troi.js`, `skins/bien.js` (`outroCss`, `outroHtml`); `man_ket/t2.js`, `b2.js` chỉ còn là bản vẽ mẫu (b2 vẫn là đồng xu).
